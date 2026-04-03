@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django database
+flint_project/db.sqlite3
+
+# OS files
+.DS_Store
+Thumbs.db
