@@ -1,0 +1,53 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ app_name }} – Start</title>
+  <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" role="navigation" aria-label="Hauptmenü">
+      <div class="sidebar-top">
+        <h2 class="logo">Flint</h2>
+      </div>
+      <nav>
+        <ul class="tabs">
+          <li class="tab active"><a href="#">Dashboard</a></li>
+          <li class="tab"><a href="#">Aktivitäten</a></li>
+          <li class="tab"><a href="#">Präferenzen</a></li>
+          <li class="tab"><a href="#">Einstellungen</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">© {{ app_name }}</div>
+    </aside>
+
+    <main class="main-content">
+      <div class="gradient-background">
+        <!-- User widget top-right -->
+        <div class="user-widget" role="status" aria-label="Benutzerinfo">
+          <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
+          <span class="user-name">{{ user.username|default:'Gast' }}</span>
+        </div>
+        <!-- Hauptbereich reduziert: Hero / Einleitungs-Text und Großbild entfernt auf Wunsch -->
+
+        <main class="container">
+          <section class="cards">
+            <article class="card">
+              <h3>Dashboard</h3>
+              <p>Schnellzugriff auf deine Hobbies und Termine.</p>
+            </article>
+            <article class="card">
+              <h3>Event Planner</h3>
+              <p>Plane und verfolge anstehende Events.</p>
+            </article>
+            <!-- 'Profil' card entfernt wie gewünscht -->
+          </section>
+        </main>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

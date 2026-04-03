@@ -1,0 +1,224 @@
+/* Basisstyling für das Demo-Hero und neues Layout */
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  margin: 0;
+  color: #222;
+  height: 100vh;
+}
+
+/* Layout: linke Sidebar + Hauptbereich */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  /* heller, pastelliger vertikaler Verlauf von unten (lachs/orange) nach oben (hellblau) */
+  background: linear-gradient(to top, #ffd6cf 0%, #ffe9df 40%, #e6f3ff 100%);
+  color: #072033;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.08);
+  position: relative;
+  z-index: 10; /* optisch über dem Hauptbereich */
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.sidebar .logo {
+  margin: 0 0 14px 0;
+  font-size: 3.6rem; /* größer für Desktop-Web-App */
+  letter-spacing: 0.6px;
+  /* elegante Schreibschrift */
+  font-family: 'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive;
+  font-weight: 700;
+  /* Metallic-gold Basis + animierter, aber dezent sichtbarer Sheen */
+  background-image:
+    linear-gradient(180deg, #fff2c9 0%, #f7d27a 30%, #d4af37 65%, #b8860b 100%),
+    linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.98) 48%, rgba(255,255,255,0) 100%);
+  /* erster Layer = Gold-Füllung, zweiter Layer = schmaler, heller Sheen */
+  background-size: auto, 28% 100%;
+  background-repeat: no-repeat;
+  background-position: left center, -160% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent; /* notwendig für WebKit */
+  color: transparent; /* Fallback */
+  /* Tiefe durch Schatten und leichter Stroke */
+  text-shadow: 0 6px 16px rgba(8,10,15,0.28), 0 1px 0 rgba(255,255,255,0.6);
+  -webkit-text-stroke: 0.45px rgba(150,110,30,0.5);
+  position: relative;
+  display: inline-block;
+  /* animiert die Position des Sheen-Layers (zweiter Hintergrund) */
+  animation: logo-shimmer 3.2s ease-in-out infinite;
+}
+
+@keyframes logo-shimmer {
+  0%   { background-position: left center, -160% 0; }
+  50%  { background-position: left center, 40% 0; }
+  100% { background-position: left center, 260% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .logo { animation: none; }
+}
+
+/* Da wir uns auf eine Web-App (Desktop) spezialisieren, belassen wir das große Logo primär für breite Ansichten */
+@media (max-width: 800px) {
+  .sidebar .logo {
+    font-size: 2.2rem; /* etwas kleiner auf sehr schmalen Bildschirmen */
+  }
+}
+
+.tabs {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tab a {
+  display: block;
+  text-decoration: none;
+  color: #072033; /* dunklere Schrift für bessere Lesbarkeit */
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: background 160ms, color 160ms, transform 120ms;
+}
+
+.tab a:hover {
+  background: rgba(2,6,23,0.04);
+  color: #041826;
+  transform: translateX(4px);
+}
+
+.tab.active a {
+  background: linear-gradient(90deg, rgba(212,175,55,0.12), rgba(212,175,55,0.06));
+  color: #b8860b; /* goldenere Hervorhebung */
+  box-shadow: inset 3px 0 0 #d4af37;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  font-size: 0.85rem;
+  color: #98a2b3;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+}
+
+.gradient-background {
+  flex: 1;
+  padding: 36px 48px;
+  /* Pastellfarbverlauf: links lachsrosa -> rechts hellblau */
+  min-height: 100vh; /* sicherstellen, dass der Hintergrund die gesamte Höhe einnimmt */
+  background: linear-gradient(90deg, #ffd6cf 0%, #ffece9 35%, #e6f3ff 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative; /* für absolut positioniertes user-widget */
+  overflow: visible;
+}
+
+/* User widget (oben rechts) */
+.user-widget {
+  position: absolute;
+  top: 18px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 12;
+}
+
+.profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 4px 14px rgba(2,6,23,0.12);
+}
+
+.user-name {
+  font-size: 0.9rem;
+  color: #0b2540;
+  background: rgba(255,255,255,0.6);
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  background: transparent;
+}
+
+.hero-content {
+  max-width: 60%;
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #334155;
+}
+
+.hero-title {
+  margin: 8px 0 12px;
+  font-size: 3rem;
+  color: #0f1724;
+  letter-spacing: 1px;
+}
+
+.hero-lead {
+  margin: 0;
+  color: #475569;
+}
+
+.hero-image img {
+  max-width: 360px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(16,24,40,0.06);
+}
+
+/* Cards */
+.container {
+  padding: 24px 0 0 0;
+}
+
+.cards {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.card {
+  flex: 1;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(16,24,40,0.04);
+}
+
+/* Responsive: Sidebar über den Inhalt legen bei kleinen Bildschirmen */
+@media (max-width: 800px) {
+  .app-layout { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; align-items: center; gap: 12px; padding: 12px; }
+  .tabs { flex-direction: row; gap: 8px; margin-left: 12px; }
+  .main-content { width: 100%; }
+  .hero { flex-direction: column; align-items: flex-start; }
+  .hero-image img { max-width: 100%; }
+}
