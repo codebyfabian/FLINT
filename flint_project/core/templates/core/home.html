@@ -30,6 +30,10 @@
         <div class="user-widget" role="status" aria-label="Benutzerinfo">
           <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
           <span class="user-name">{{ user.username|default:'Gast' }}</span>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Abmelden</button>
+            </form>
         </div>
         <!-- Hauptbereich reduziert: Hero / Einleitungs-Text und Großbild entfernt auf Wunsch -->
 
