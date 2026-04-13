@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h1>Registrierung</h1>
+
+<form method="POST">
+    {% csrf_token %} <!--Cross-Site Request Forgery Token, um die Sicherheit der Formulare zu gewährleisten -->
+    {{ form.as_p }} <!--Rendert das Formular als HTML, wobei jedes Feld in einem Absatz (<p>) dargestellt wird -->
+    <button type="submit">Registrieren</button>
+</form>
+<p>Schon ein Konto erstellt bei uns? <a href="{% url 'login' %}">Einloggen</a></p>
+</body>
+</html>
