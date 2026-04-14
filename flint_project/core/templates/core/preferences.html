@@ -1,0 +1,188 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ app_name }} – Profil anlegen</title>
+  <link rel="stylesheet" href="{% static 'core/css/preferences.css' %}">
+</head>
+<body>
+
+  <!-- Dekoration -->
+  <span class="sparkle s1 orange">✦</span>
+  <span class="sparkle s2 blue">✦</span>
+  <span class="sparkle s3 blue">✦</span>
+  <span class="sparkle s4 orange">✦</span>
+  <div class="plant-decoration">🪴</div>
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="logo">Flint</div>
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <div class="header-text">
+      <h1>Lass uns herausfinden, was zu dir passt.</h1>
+      <p>Erzähle uns ein wenig über dich, um passende Hobbys für dich zu entdecken.</p>
+    </div>
+
+    <main class="preferences-card">
+
+      <!-- Bereich 1: Wie bist du eher? -->
+      <div class="section">
+        <h3>Wie bist du eher?</h3>
+
+        <!-- NEU: Split-Layout für Introvertiert / Extrovertiert -->
+        <div class="personality-split">
+
+          <!-- Linke Seite: Introvertiert -->
+          <div class="personality-col">
+            <div class="personality-box intro-box">
+              <!-- Anstelle des Emojis für Introvertiert: -->
+              <div class="box-image">
+                <img src="{% static 'core/images/intro_char.png' %}" alt="Introvertiert">
+              </div>
+
+              <div class="box-content">
+                <span class="box-title">Introvertiert</span>
+                <span class="box-badge intro-badge">Introvertiert</span>
+              </div>
+            </div>
+            <div class="toggle-group">
+              <input type="radio" id="intro-drinnen" name="intro-choice" value="drinnen">
+              <label for="intro-drinnen">🏠 Drinnen</label>
+
+              <input type="radio" id="intro-egal" name="intro-choice" value="egal">
+              <label for="intro-egal">🥚 Egal</label>
+            </div>
+          </div>
+
+          <!-- Rechte Seite: Extrovertiert -->
+          <div class="personality-col">
+            <div class="personality-box extro-box">
+              <!-- Anstelle des Emojis für Extrovertiert: -->
+              <div class="box-image">
+                <img src="{% static 'core/images/extro_char.png' %}" alt="Extrovertiert">
+              </div>
+              <div class="box-content">
+                <span class="box-title">Extrovertiert</span>
+                <span class="box-badge extro-badge">Extrovertiert</span>
+              </div>
+            </div>
+            <div class="toggle-group">
+              <input type="radio" id="extro-draussen" name="extro-choice" value="draussen">
+              <label for="extro-draussen">🌳 Draußen</label>
+
+              <input type="radio" id="extro-egal" name="extro-choice" value="egal">
+              <label for="extro-egal">✨ Egal</label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+            <!-- NEUER BEREICH: Was passt in deinen Alltag? -->
+      <div class="section">
+        <h3>Was passt in deinen Alltag?</h3>
+
+        <!-- Block 1: Budget (Farbe: Orange/Lachs passend zu Introvertiert) -->
+        <div class="slider-block budget-block">
+          <div class="slider-header">
+            <span class="icon-circle">€</span>
+            <span class="label-text">Budget</span>
+          </div>
+          <div class="slider-full-width">
+            <input type="range" min="0" max="3" value="1" id="budgetRange" class="custom-slider budget-slider">
+            <div class="slider-ticks" id="budgetTicks">
+              <span>Kostenlos</span>
+              <span>Niedrig</span>
+              <span>Mittel</span>
+              <span>Hoch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block 2: Zeit pro Woche (Farbe: Mint/Grün passend zu Extrovertiert) -->
+        <div class="slider-block time-block">
+          <div class="slider-header">
+            <span class="emoji-icon">🕒</span>
+            <span class="label-text">Zeit pro Woche</span>
+          </div>
+          <div class="slider-full-width">
+            <input type="range" min="0" max="3" value="1" id="timeRange" class="custom-slider time-slider">
+            <div class="slider-ticks" id="timeTicks">
+              <span>Bis 1 Std.</span>
+              <span>2-3 Std.</span>
+              <span>3-5 Std.</span>
+              <span>5+ Std.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Script für die Hervorhebung der Schieberegler-Auswahl -->
+      <script>
+        function updateSliderTicks(sliderId, ticksId) {
+          const slider = document.getElementById(sliderId);
+          const ticks = document.getElementById(ticksId).children;
+
+          const update = () => {
+            const val = parseInt(slider.value, 10);
+            for (let i = 0; i < ticks.length; i++) {
+              if (i === val) {
+                ticks[i].classList.add('active-tick');
+              } else {
+                ticks[i].classList.remove('active-tick');
+              }
+            }
+          };
+
+          slider.addEventListener('input', update);
+          update(); // Sofort beim Laden einmal ausführen
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+          updateSliderTicks('budgetRange', 'budgetTicks');
+          updateSliderTicks('timeRange', 'timeTicks');
+        });
+      </script>
+
+
+      <!-- Bereich 2: Was interessiert dich? -->
+      <div class="section">
+        <h3>Was begeistert dich?</h3>
+        <div class="option-row">
+          <button class="pill-btn" style="background: #fff3e0; border-color: #ffe0b2;">🎨 Kreativ</button>
+          <button class="pill-btn" style="background: #e8f5e9; border-color: #c8e6c9;">🏀 Sportlich</button>
+          <button class="pill-btn" style="background: #e3f2fd; border-color: #bbdefb;">⚙️ Technisch</button>
+          <button class="pill-btn" style="background: #fce4ec; border-color: #f8bbd0;">💬 Sozial</button>
+          <button class="pill-btn" style="background: #f3e5f5; border-color: #e1bee7;">🎵 Musikalisch</button>
+          <button class="pill-btn" style="background: #e0f2f1; border-color: #b2dfdb;">🌿 Natur</button>
+          <button class="pill-btn" style="background: #fff8e1; border-color: #fff59d;">🍳 Kulinarisch</button>
+          <button class="pill-btn" style="background: #e0f7fa; border-color: #b2ebf2;">🎮 Gaming</button>
+        </div>
+      </div>
+
+      <!-- Bereich 3: Beschreibe dein Ziel -->
+      <div class="section">
+        <h3>Beschreibe dein Ziel:</h3>
+        <div class="option-row">
+          <button class="pill-btn" style="background: #fff9c4; border-color: #fff59d;">🎉 Spaß</button>
+          <button class="pill-btn" style="background: #e3f2fd; border-color: #bbdefb;">👋 Neue Leute</button>
+          <button class="pill-btn" style="background: #e8f5e9; border-color: #c8e6c9;">🧘 Entspannung</button>
+        </div>
+        <input type="text" placeholder="Was suchst du gerade?"
+               class="text-input" style="background: #faf5ff; border: 1px solid #e9d5ff; color: #4c1d95;">
+      </div>
+
+      <button class="btn-primary">Weiter</button>
+    </main>
+  </div>
+
+</body>
+</html>

@@ -11,3 +11,9 @@ def home(request):
         "hero_image": "core/images/Profilbild.jpg",  # Pfad relativ zu static/
     }
     return render(request, 'core/home.html', context)
+
+def preferences(request):
+    context = {
+        "app_name": "FLINT",
+    }
+    return render(request, "core/preferences.html", context)
