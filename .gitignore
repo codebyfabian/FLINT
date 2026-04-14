@@ -3,7 +3,9 @@
 
 # IDE
 .idea/
+.vscode/
 *.iml
+
 
 # Python
 __pycache__/
@@ -13,3 +15,6 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Database
+db.sqlite3

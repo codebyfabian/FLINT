@@ -1,17 +1,63 @@
+{% load static %}
+<!-- Load Django's static tag to serve CSS files from the static folder -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flint – Registrierung</title>
+    <!-- Load shared styles (home.css contains general fonts and reusable styles) -->
+    <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+    <!-- Load register-specific styles -->
+    <link rel="stylesheet" href="{% static 'core/css/register.css' %}">
 </head>
 <body>
-<h1>Registrierung</h1>
-
-<form method="POST">
-    {% csrf_token %} <!--Cross-Site Request Forgery Token, um die Sicherheit der Formulare zu gewährleisten -->
-    {{ form.as_p }} <!--Rendert das Formular als HTML, wobei jedes Feld in einem Absatz (<p>) dargestellt wird -->
-    <button type="submit">Registrieren</button>
-</form>
-<p>Schon ein Konto erstellt bei uns? <a href="{% url 'login' %}">Einloggen</a></p>
+    <!-- Main container - centers the registration box on the screen -->
+    <div class="register-container">
+        <!-- White card containing the registration form -->
+        <div class="register-box">
+            <!-- Logo with gold gradient styling -->
+            <h1 class="register-logo">Flint</h1>
+            <h2>Konto erstellen</h2>
+            <p class="register-subtitle">Tritt unserer Community bei</p>
+            
+            <!-- Form that sends POST request to this same page (Django handles it in views.py) -->
+            <form method="POST" class="register-form">
+                <!-- CSRF Token: Required for security to prevent Cross-Site Request Forgery attacks -->
+                {% csrf_token %}
+                <div class="form-group">
+                    <!-- Loop through all form fields defined in forms.py -->
+                    {% for field in form %}
+                        <!-- Skip password2 field here (we'll render it separately below) -->
+                        {% if field.name != 'password2' %}
+                            <!-- Render the field's label (e.g., "Username", "Password") -->
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <!-- Render the input field itself -->
+                            {{ field }}
+                            <!-- Show error message if validation fails -->
+                            {% if field.errors %}
+                                <span class="error">{{ field.errors.0 }}</span>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Password confirmation field rendered separately for clarity -->
+                    <label for="id_password2">Passwort bestätigen</label>
+                    {{ form.password2 }}
+                    <!-- Show error if passwords don't match -->
+                    {% if form.password2.errors %}
+                        <span class="error">{{ form.password2.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Submit button to register the user -->
+                <button type="submit" class="btn-register">Registrieren</button>
+            </form>
+            
+            <!-- Link to login page if user already has an account -->
+            <p class="register-footer">Schon ein Konto? <a href="{% url 'login' %}">Einloggen</a></p>
+        </div>
+    </div>
+    <!-- End of register container -->
 </body>
 </html>
