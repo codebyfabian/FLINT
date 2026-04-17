@@ -1,0 +1,506 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  /* Modernes, geschlechtsneutrales Gradient (weiches Mint/Blau/Grau) */
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+  color: #334155;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* --- Top Header (Logo + Statusbar) --- */
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px 40px;
+  position: relative;
+  z-index: 20;
+}
+
+.top-header .logo {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2c3e50;
+  letter-spacing: -0.5px;
+}
+
+.progress-container {
+  flex: 0 1 400px;
+  height: 6px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, #74cda1, #9de1c2);
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .top-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* --- DEKORATION: Sternchen --- */
+.sparkle {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0.6;
+  z-index: 1;
+  animation: float 4s ease-in-out infinite;
+}
+.sparkle.blue { color: #87ceeb; text-shadow: 0 0 8px rgba(135,206,235,0.4); }
+.sparkle.orange { color: #fba78f; text-shadow: 0 0 8px rgba(251,167,143,0.4); }
+
+.s1 { top: 15%; left: 10%; animation-delay: 0s; }
+.s2 { top: 30%; right: 15%; animation-delay: 1s; font-size: 1.2rem; }
+.s3 { bottom: 40%; left: 5%; animation-delay: 2s; font-size: 1.8rem; }
+.s4 { top: 50%; right: 5%; animation-delay: 0.5s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* --- DEKORATION: Pflanze --- */
+.plant-decoration {
+  position: absolute;
+  bottom: -20px;
+  left: 10px;
+  font-size: 8rem;
+  z-index: 2;
+  filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+}
+
+/* --- MAIN CARD --- */
+.page-wrapper {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 20px 60px 20px;
+}
+
+.header-text {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header-text h1 {
+  font-size: 2.2rem;
+  color: #1e293b;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.header-text p {
+  color: #475569;
+  font-size: 1.1rem;
+}
+
+.preferences-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  max-width: 700px;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255,255,255,0.5);
+}
+
+.section {
+  margin-bottom: 35px;
+}
+
+.section h3 {
+  font-size: 1.2rem;
+  color: #334155;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+/* --- NEU: Personality Split Layout --- */
+.personality-split {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.personality-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Die großen Boxen */
+.personality-box {
+  display: flex;
+  align-items: center; /* Text vertikal mittig ausrichten */
+  justify-content: flex-end; /* Schiebt den Text-Inhalt an den rechten Rand */
+  padding: 20px;
+  border-radius: 16px;
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.personality-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+}
+
+.box-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 70%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.box-image img {
+  height: 100%;
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.box-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 8px;
+  width: 40%;
+  margin-left: auto;
+}
+
+.box-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #334155;
+}
+
+.box-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Farben Introvertiert (Pastell Orange/Lachs) */
+.intro-box {
+  background: linear-gradient(135deg, #ffe0d2, #ffd1bf);
+  border: 1px solid rgba(255,160,122,0.3);
+}
+
+.intro-badge {
+  background: rgba(255, 128, 85, 0.2);
+  color: #d15632;
+}
+
+/* Farben Extrovertiert (Pastell Grün/Mint) */
+.extro-box {
+  background: linear-gradient(135deg, #d3f3e4, #b9ebd1);
+  border: 1px solid rgba(46,139,87,0.2);
+}
+
+.extro-badge {
+  background: rgba(56, 178, 121, 0.2);
+  color: #27885b;
+}
+
+/* Buttons unter den Boxen */
+.sub-option-row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.toggle-group {
+  display: flex;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Die eigentlichen Radio-Kreise ausblenden */
+.toggle-group input[type="radio"] {
+  display: none;
+}
+
+/* Labels wie Buttons stylen */
+.toggle-group label {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border-right: 1px solid #e2e8f0;
+  /* Elemente zentrieren, falls Icons verwendet werden */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-group label:last-child {
+  border-right: none;
+}
+
+.toggle-group label:hover {
+  background: #e6f3ff;
+}
+
+/* Aktive Auswahl hervorheben */
+.toggle-group input[type="radio"]:checked + label {
+  background: linear-gradient(135deg, #74cda1, #9de1c2); /* Grüner Verlauf, passend zum Hauptbutton */
+  color: white;
+  font-weight: 600;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.sub-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* --- Allgemeine Buttons & Inputs --- */
+.option-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  flex: 1 1 calc((100% - 3 * 12px) / 4);
+  box-sizing: border-box;
+  padding: 10px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  color: #475569;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .pill-btn {
+    flex: 1 1 calc((100% - 12px) / 2);
+  }
+}
+
+.pill-btn:hover {
+  background: #e6f3ff;
+  border-color: #badcf8;
+}
+
+/* Spezifische Button-Farben */
+.badge-egal-yellow { background: #fff3e0; border-color: #ffd8a8; }
+.badge-egal-blue { background: #e0f2f1; border-color: #b2dfdb; }
+.badge-green { background: #e8f5e9; border-color: #c8e6c9; }
+
+.text-input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.btn-primary {
+  display: block;
+  width: 200px;
+  margin: 40px auto 0;
+  padding: 14px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #74cda1, #9de1c2);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(116, 205, 161, 0.3);
+  transition: transform 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+/* Responsivität für kleine Screens */
+@media (max-width: 650px) {
+  .personality-split {
+    flex-direction: column;
+  }
+}
+
+/* --- Slider Blöcke (Budget & Zeit) - Neues Layout --- */
+.slider-block {
+  display: flex;
+  flex-direction: column; /* Alles untereinander */
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Farbpalette Budget (Orange/Lachs) */
+.budget-block {
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+
+/* Farbpalette Zeit (Mint/Grün) */
+.time-block {
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+
+.slider-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px; /* Abstand zum Schieberegler */
+}
+
+.icon-circle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #fceabb, #f8b500); /* Geld/Gold */
+  border-radius: 50%;
+  font-weight: 700;
+  color: #785000;
+  font-size: 1.2rem;
+  box-shadow: 0 2px 8px rgba(248, 181, 0, 0.3);
+}
+
+.emoji-icon {
+  font-size: 1.8rem;
+  width: 36px;
+  text-align: center;
+}
+
+.label-text {
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 1.1rem;
+}
+
+/* Der Bereich für den Regler darf über die volle Breite gehen */
+.slider-full-width {
+  width: 100%;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+
+/* Basis-Styling für den Schieberegler */
+.custom-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+.budget-slider {
+  background: linear-gradient(90deg, #ffe0d2, #ffd1bf);
+}
+
+.time-slider {
+  background: linear-gradient(90deg, #d3f3e4, #b9ebd1);
+}
+
+/* Gemeinsames Thumb-Design für beide Regler */
+.custom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: white;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.1s;
+}
+
+.custom-slider::-webkit-slider-thumb:active {
+  transform: scale(1.15); /* Wird etwas größer beim Ziehen */
+}
+
+/* Spezifische Rahmenfarbe für den Griff zur Unterscheidung */
+.budget-slider::-webkit-slider-thumb {
+  border-color: #f9855b;
+}
+
+.time-slider::-webkit-slider-thumb {
+  border-color: #5cb88a;
+}
+
+/* Text für die Schieber-Stufen */
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: rgba(51, 65, 85, 0.7);
+  padding: 0 12px;
+  font-weight: 500;
+  position: relative;
+}
+
+.slider-ticks span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+
+/* Die Klasse für die HERVORHEBUNG der aktiven Auswahl */
+.slider-ticks span.active-tick {
+  color: #0f172a; /* Ganz dunkel */
+  font-weight: 800; /* Sehr fett */
+  transform: scale(1.1); /* Minimal vergrößert */
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8); /* Leichter Glow für Lesbarkeit */
+}

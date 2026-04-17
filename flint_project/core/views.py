@@ -21,6 +21,19 @@ def preferences(request):
     }
     return render(request, "core/preferences.html", context)
 
+def activities(request):
+    context = {
+        "app_name": "FLINT",
+    }
+    return render(request, "core/activities.html", context)
+
+def settings(request):
+    context = {
+        "app_name": "FLINT",
+    }
+    return render(request, "core/settings.html", context)
+
+
 def register(request):
     if request.method == "POST":
         form = CustomUserCreationForm(request.POST)

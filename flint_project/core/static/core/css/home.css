@@ -111,6 +111,65 @@ body {
   color: #98a2b3;
 }
 
+.widget-body {
+  padding: 10px 0 0;
+  margin-top: 6px;
+}
+
+.calendar-mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.calendar-mini-header button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  color: #0b2540;
+}
+
+.calendar-mini-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  color: #334155;
+  text-align: center;
+}
+
+.calendar-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-mini-grid .day {
+  border: 0;
+  border-radius: 6px;
+  min-height: 24px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e293b;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.calendar-mini-grid .day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-mini-grid .day.today {
+  background: #ffd6cf;
+  font-weight: 700;
+}
+
 .main-content {
   flex: 1;
   display: flex;
@@ -201,16 +260,30 @@ body {
 
 .cards {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   margin-top: 20px;
 }
 
 .card {
   flex: 1;
+  min-width: 260px;
   background: #ffffff;
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(16,24,40,0.04);
+}
+
+.planner-widget {
+  flex: 1.2;
+}
+
+.planner-widget h3 {
+  margin: 0;
+}
+
+.planner-widget p {
+  margin: 8px 0 0;
 }
 
 /* Responsive: Sidebar über den Inhalt legen bei kleinen Bildschirmen */
