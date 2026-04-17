@@ -16,9 +16,9 @@
       <nav>
         <ul class="tabs">
           <li class="tab active"><a href="#">Dashboard</a></li>
-          <li class="tab"><a href="#">Aktivitäten</a></li>
-          <li class="tab"><a href="#">Präferenzen</a></li>
-          <li class="tab"><a href="#">Einstellungen</a></li>
+          <li class="tab"><a href="{% url 'activities' %}">Aktivitäten</a></li>
+          <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
+          <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
         </ul>
       </nav>
       <div class="sidebar-footer">© {{ app_name }}</div>
@@ -47,10 +47,94 @@
               <h3>Event Planner</h3>
               <p>Plane und verfolge anstehende Events.</p>
             </article>
+            <article class="card planner-widget" id="calendar-widget-card">
+              <h3>Kalender</h3>
+              <p>Monatsansicht für deine Termine.</p>
+
+              <div class="widget-body" id="widget-body">
+                <div class="calendar-mini-header">
+                  <button id="mini-prev" type="button" aria-label="Vorheriger Monat">&lt;</button>
+                  <strong id="mini-title">Monat Jahr</strong>
+                  <button id="mini-next" type="button" aria-label="Naechster Monat">&gt;</button>
+                </div>
+                <div class="calendar-mini-weekdays">
+                  <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+                </div>
+                <div id="mini-grid" class="calendar-mini-grid"></div>
+              </div>
+            </article>
           </section>
         </main>
       </div>
     </main>
   </div>
+  
+  <!-- Kalender-Skript -->
+  <script>
+    (function () {
+      const monthNames = [
+        "Januar", "Februar", "Maerz", "April", "Mai", "Juni",
+        "Juli", "August", "September", "Oktober", "November", "Dezember"
+      ];
+
+      const miniTitle = document.getElementById("mini-title");
+      const miniGrid = document.getElementById("mini-grid");
+      const prev = document.getElementById("mini-prev");
+      const next = document.getElementById("mini-next");
+
+      if (!miniTitle || !miniGrid || !prev || !next) {
+        return;
+      }
+
+      const today = new Date();
+      let current = new Date(today.getFullYear(), today.getMonth(), 1);
+
+      function mondayFirst(day) {
+        return day === 0 ? 6 : day - 1;
+      }
+
+      function renderMiniCalendar() {
+        const y = current.getFullYear();
+        const m = current.getMonth();
+        miniTitle.textContent = monthNames[m] + " " + y;
+        miniGrid.innerHTML = "";
+
+        const first = new Date(y, m, 1);
+        const days = new Date(y, m + 1, 0).getDate();
+        const offset = mondayFirst(first.getDay());
+
+        for (let i = 0; i < offset; i++) {
+          const e = document.createElement("span");
+          e.className = "day empty";
+          miniGrid.appendChild(e);
+        }
+
+        for (let d = 1; d <= days; d++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "day";
+          cell.textContent = String(d);
+
+          if (d === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
+            cell.classList.add("today");
+          }
+
+          miniGrid.appendChild(cell);
+        }
+      }
+
+      prev.addEventListener("click", function () {
+        current = new Date(current.getFullYear(), current.getMonth() - 1, 1);
+        renderMiniCalendar();
+      });
+
+      next.addEventListener("click", function () {
+        current = new Date(current.getFullYear(), current.getMonth() + 1, 1);
+        renderMiniCalendar();
+      });
+
+      renderMiniCalendar();
+    })();
+  </script>
 </body>
 </html>

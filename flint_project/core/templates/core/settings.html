@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ app_name }} – Einstellungen</title>
+  <link rel="stylesheet" href="{% static 'core/css/settings.css' %}">
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="logo">Flint</div>
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <div class="header-text">
+      <h1>Deine Einstellungen</h1>
+      <p>Verwalte Profil, Benachrichtigungen, Datenschutz und Sicherheit an einem Ort.</p>
+    </div>
+
+    <main class="preferences-card">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="section">
+          <h3>Profil</h3>
+          <div class="option-row">
+            <input class="text-input" type="text" name="display_name" placeholder="Anzeigename" value="{{ user.get_full_name|default:user.username }}">
+            <input class="text-input" type="email" name="email" placeholder="E-Mail" value="{{ user.email }}">
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Sicherheit</h3>
+          <div class="option-row">
+            {% comment %} <label class="pill-btn"><input type="checkbox" name="two_factor"> Zwei-Faktor-Authentifizierung</label> {% endcomment %}
+            <label class="pill-btn"><input type="checkbox" name="login_alerts" checked> Login-Benachrichtigungen</label>
+          </div>
+          <input class="text-input" type="password" name="new_password" placeholder="Neues Passwort">
+        </div>
+
+        <div class="section">
+          <h3>Benachrichtigungen</h3>
+          <div class="option-row">
+            <label class="pill-btn"><input type="checkbox" name="email_notifications" checked> E-Mail</label>
+            <label class="pill-btn"><input type="checkbox" name="push_notifications"> Push</label>
+            <label class="pill-btn"><input type="checkbox" name="weekly_digest" checked> Wöchentliche Zusammenfassung</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Datenschutz</h3>
+          <div class="option-row">
+            <label class="pill-btn"><input type="checkbox" name="profile_public"> Profil öffentlich sichtbar</label>
+            <label class="pill-btn"><input type="checkbox" name="show_activity" checked> Aktivitäten anzeigen</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Sprache und Region</h3>
+          <div class="option-row">
+            <select class="text-input" name="language">
+              <option value="de" selected>Deutsch</option>
+              <option value="en">English</option>
+            </select>
+            <select class="text-input" name="timezone">
+              <option value="Europe/Berlin" selected>Europe/Berlin</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Einstellungen speichern</button>
+        <button type="button" class="btn-primary" onclick="window.location.href='{% url 'home' %}'">
+  Zur Startseite
+</button>
+      </form>
+
+    </main>
+  </div>
+
+</body>
+</html>
