@@ -116,6 +116,7 @@ body {
   margin-top: 6px;
 }
 
+/* Calendar header with month title and previous/next buttons */
 .calendar-mini-header {
   display: flex;
   align-items: center;
@@ -150,6 +151,7 @@ body {
   gap: 4px;
 }
 
+/* Base day cell style in the month grid */
 .calendar-mini-grid .day {
   border: 0;
   border-radius: 6px;
@@ -168,6 +170,70 @@ body {
 .calendar-mini-grid .day.today {
   background: #ffd6cf;
   font-weight: 700;
+}
+
+/* Recurring day markers (days with at least one event) */
+.calendar-mini-grid .day.recurring {
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.calendar-mini-grid .day.today.recurring {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+/* Backdrop for the click-open event popup */
+.day-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 36, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.day-popup-backdrop[hidden] {
+  display: none;
+}
+
+/* Popup card that lists event names for the selected day */
+.day-popup {
+  width: min(420px, 92vw);
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 36, 0.25);
+}
+
+.day-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.day-popup-header button {
+  border: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.day-popup-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #1e293b;
+}
+
+.day-popup-list li {
+  margin-bottom: 6px;
 }
 
 .main-content {
