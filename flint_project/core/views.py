@@ -15,7 +15,43 @@ def home(request):
     }
     return render(request, 'core/home.html', context)
 
+@login_required
 def preferences(request):
+    from django.shortcuts import render, redirect
+    from django.contrib.auth.decorators import login_required
+    from .models import UserPreference
+    # Das Präferenz-Objekt für den Nutzer holen oder anlegen
+    pref, created = UserPreference.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        # Intro/Extrovertiert + Drinnen/Draußen/Egal
+        pref.personality_type = request.POST.get('personality_type', '')
+        pref.intro_extro_detail = request.POST.get('intro_extro_detail', '')
+
+        # Budget Slider (Slider geht z.B. von 0 bis 3. Wir korrigieren das aufs Model 1-4)
+        budget_val = request.POST.get('budget', '1') # Default '1' vom Slider = 'Niedrig'
+        pref.budget_preference = int(budget_val) + 1
+
+        # Time Slider (Model erwartet String '1' bis '4')
+        time_val = request.POST.get('time', '1')
+        pref.time_preference = str(int(time_val) + 1)
+
+        # Kategorien und Ziele lesen wir als kommagetrennte Liste ein
+        categories_str = request.POST.get('categories', '')
+        goals_str = request.POST.get('goals', '')
+
+        pref.preferred_categories = [c.strip() for c in categories_str.split(',') if c.strip()]
+        pref.preferred_goals = [g.strip() for g in goals_str.split(',') if g.strip()]
+
+        # Was suchst du gerade (LLM Query)
+        pref.llm_search_query = request.POST.get('llm_search_query', '')
+
+        # Änderungen speichern
+        pref.save()
+
+        # Weiterleitung zur Home-Seite nach dem Speichern
+        return redirect('home')
+
     context = {
         "app_name": "FLINT",
     }

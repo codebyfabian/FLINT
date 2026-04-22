@@ -1,5 +1,5 @@
-{% load static %}
 <!doctype html>
+{% load static %}
 <html lang="de">
 <head>
   <meta charset="utf-8" />
@@ -32,18 +32,21 @@
     </div>
 
     <main class="preferences-card">
+      <form method="POST" action="{% url 'preferences' %}" id="preferencesForm">
+        {% csrf_token %}
 
+        <!-- Versteckte Felder, die durch JS gefüllt werden -->
+        <input type="hidden" name="personality_type" id="hidden_personality" value="">
+        <input type="hidden" name="categories" id="hidden_categories" value="">
+        <input type="hidden" name="goals" id="hidden_goals" value="">
       <!-- Bereich 1: Wie bist du eher? -->
       <div class="section">
         <h3>Wie bist du eher?</h3>
 
-        <!-- NEU: Split-Layout für Introvertiert / Extrovertiert -->
         <div class="personality-split">
 
-          <!-- Linke Seite: Introvertiert -->
           <div class="personality-col">
-            <div class="personality-box intro-box">
-              <!-- Anstelle des Emojis für Introvertiert: -->
+            <div class="personality-box intro-box" onclick="selectPersonality('introvertiert')">
               <div class="box-image">
                 <img src="{% static 'core/images/intro_char.png' %}" alt="Introvertiert">
               </div>
@@ -54,17 +57,17 @@
               </div>
             </div>
             <div class="toggle-group">
-              <input type="radio" id="intro-drinnen" name="intro-choice" value="drinnen">
+              <input type="radio" id="intro-drinnen" name="intro_extro_detail" value="drinnen">
               <label for="intro-drinnen">🏠 Drinnen</label>
 
-              <input type="radio" id="intro-egal" name="intro-choice" value="egal">
+              <input type="radio" id="intro-egal" name="intro_extro_detail" value="egal">
               <label for="intro-egal">🥚 Egal</label>
             </div>
           </div>
 
           <!-- Rechte Seite: Extrovertiert -->
           <div class="personality-col">
-            <div class="personality-box extro-box">
+            <div class="personality-box extro-box" onclick="selectPersonality('extrovertiert')">
               <!-- Anstelle des Emojis für Extrovertiert: -->
               <div class="box-image">
                 <img src="{% static 'core/images/extro_char.png' %}" alt="Extrovertiert">
@@ -75,11 +78,11 @@
               </div>
             </div>
             <div class="toggle-group">
-              <input type="radio" id="extro-draussen" name="extro-choice" value="draussen">
+              <input type="radio" id="extro-draussen" name="intro_extro_detail" value="draussen">
               <label for="extro-draussen">🌳 Draußen</label>
 
-              <input type="radio" id="extro-egal" name="extro-choice" value="egal">
-              <label for="extro-egal">✨ Egal</label>
+              <input type="radio" id="extro-egal2" name="intro_extro_detail" value="egal">
+              <label for="extro-egal2">✨ Egal</label>
             </div>
           </div>
 
@@ -97,7 +100,7 @@
             <span class="label-text">Budget</span>
           </div>
           <div class="slider-full-width">
-            <input type="range" min="0" max="3" value="1" id="budgetRange" class="custom-slider budget-slider">
+            <input type="range" name="budget" min="0" max="3" value="1" id="budgetRange" class="custom-slider budget-slider" aria-label="Budget">
             <div class="slider-ticks" id="budgetTicks">
               <span>Kostenlos</span>
               <span>Niedrig</span>
@@ -114,7 +117,7 @@
             <span class="label-text">Zeit pro Woche</span>
           </div>
           <div class="slider-full-width">
-            <input type="range" min="0" max="3" value="1" id="timeRange" class="custom-slider time-slider">
+            <input type="range" name="time" min="0" max="3" value="1" id="timeRange" class="custom-slider time-slider" aria-label="Zeit pro Woche">
             <div class="slider-ticks" id="timeTicks">
               <span>Bis 1 Std.</span>
               <span>2-3 Std.</span>
@@ -158,14 +161,14 @@
       <div class="section">
         <h3>Was begeistert dich?</h3>
         <div class="option-row">
-          <button class="pill-btn" style="background: #fff3e0; border-color: #ffe0b2;">🎨 Kreativ</button>
-          <button class="pill-btn" style="background: #e8f5e9; border-color: #c8e6c9;">🏀 Sportlich</button>
-          <button class="pill-btn" style="background: #e3f2fd; border-color: #bbdefb;">⚙️ Technisch</button>
-          <button class="pill-btn" style="background: #fce4ec; border-color: #f8bbd0;">💬 Sozial</button>
-          <button class="pill-btn" style="background: #f3e5f5; border-color: #e1bee7;">🎵 Musikalisch</button>
-          <button class="pill-btn" style="background: #e0f2f1; border-color: #b2dfdb;">🌿 Natur</button>
-          <button class="pill-btn" style="background: #fff8e1; border-color: #fff59d;">🍳 Kulinarisch</button>
-          <button class="pill-btn" style="background: #e0f7fa; border-color: #b2ebf2;">🎮 Gaming</button>
+          <button type="button" class="pill-btn category-btn" data-val="Kreativ" style="background: #fff3e0; border-color: #ffe0b2;">🎨 Kreativ</button>
+          <button type="button" class="pill-btn category-btn" data-val="Sportlich" style="background: #e8f5e9; border-color: #c8e6c9;">🏀 Sportlich</button>
+          <button type="button" class="pill-btn category-btn" data-val="Technisch" style="background: #e3f2fd; border-color: #bbdefb;">⚙️ Technisch</button>
+          <button type="button" class="pill-btn category-btn" data-val="Sozial" style="background: #fce4ec; border-color: #f8bbd0;">💬 Sozial</button>
+          <button type="button" class="pill-btn category-btn" data-val="Musikalisch" style="background: #f3e5f5; border-color: #e1bee7;">🎵 Musikalisch</button>
+          <button type="button" class="pill-btn category-btn" data-val="Natur" style="background: #e0f2f1; border-color: #b2dfdb;">🌿 Natur</button>
+          <button type="button" class="pill-btn category-btn" data-val="Kulinarisch" style="background: #fff8e1; border-color: #fff59d;">🍳 Kulinarisch</button>
+          <button type="button" class="pill-btn category-btn" data-val="Gaming" style="background: #e0f7fa; border-color: #b2ebf2;">🎮 Gaming</button>
         </div>
       </div>
 
@@ -173,17 +176,57 @@
       <div class="section">
         <h3>Beschreibe dein Ziel:</h3>
         <div class="option-row">
-          <button class="pill-btn" style="background: #fff9c4; border-color: #fff59d;">🎉 Spaß</button>
-          <button class="pill-btn" style="background: #e3f2fd; border-color: #bbdefb;">👋 Neue Leute</button>
-          <button class="pill-btn" style="background: #e8f5e9; border-color: #c8e6c9;">🧘 Entspannung</button>
+          <button type="button" class="pill-btn goal-btn" data-val="spaß" style="background: #fff9c4; border-color: #fff59d;">🎉 Spaß</button>
+          <button type="button" class="pill-btn goal-btn" data-val="leute" style="background: #e3f2fd; border-color: #bbdefb;">👋 Neue Leute</button>
+          <button type="button" class="pill-btn goal-btn" data-val="entspannung" style="background: #e8f5e9; border-color: #c8e6c9;">🧘 Entspannung</button>
         </div>
-        <input type="text" placeholder="Was suchst du gerade?"
+        <input type="text" name="llm_search_query" placeholder="Was suchst du gerade?" aria-label="Suchanfrage"
                class="text-input" style="background: #faf5ff; border: 1px solid #e9d5ff; color: #4c1d95;">
       </div>
 
-      <button class="btn-primary" onclick="window.location.href='{% url 'home' %}';">Weiter</button>
+      <button type="submit" class="btn-primary">Weiter</button>
+      </form>
     </main>
   </div>
 
+<script>
+  // -- Persönlichkeit (Intro/Extro) Logik --
+  function selectPersonality(type) {
+    document.getElementById('hidden_personality').value = type;
+    document.querySelectorAll('.personality-box').forEach(box => {
+      box.style.border = "2px solid transparent";
+    });
+    if (type === 'introvertiert') {
+      document.querySelector('.intro-box').style.border = "2px solid #ff7b00";
+    } else {
+      document.querySelector('.extro-box').style.border = "2px solid #005f73";
+    }
+  }
+
+  // -- Mehrfachauswahl (Kategorien & Ziele) Logik --
+  function setupMultiSelect(buttonClass, hiddenInputId) {
+    const buttons = document.querySelectorAll('.' + buttonClass);
+    const hiddenInput = document.getElementById(hiddenInputId);
+    let selectedValues = [];
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const val = this.getAttribute('data-val');
+        if (selectedValues.includes(val)) {
+          selectedValues = selectedValues.filter(i => i !== val);
+          this.style.opacity = "0.5";
+        } else {
+          selectedValues.push(val);
+          this.style.opacity = "1";
+        }
+        hiddenInput.value = selectedValues.join(',');
+      });
+      btn.style.opacity = "0.5";
+    });
+  }
+
+  setupMultiSelect('category-btn', 'hidden_categories');
+  setupMultiSelect('goal-btn', 'hidden_goals');
+</script>
 </body>
 </html>
