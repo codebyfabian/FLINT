@@ -1,9 +1,13 @@
 # Imports
+import calendar
 import json
+from collections import defaultdict
 from django.shortcuts import render, redirect
 from .forms import CustomUserCreationForm
-from .models import Hobby
+from .models import Event, Hobby
+from django.db.models import Q
 from django.contrib.auth.decorators import login_required # Für geschützte Ansichten, die nur für angemeldete Benutzer zugänglich sein sollen
+from django.utils import timezone
 
 # Create your views here.
 @login_required
@@ -20,6 +24,120 @@ def home(request):
         "recurring_hobbies_json": json.dumps(recurring_hobbies),
     }
     return render(request, 'core/home.html', context)
+
+
+@login_required
+def calender(request):
+    today = timezone.localdate()
+
+    try:
+        year = int(request.GET.get("year", today.year))
+    except (TypeError, ValueError):
+        year = today.year
+
+    try:
+        month = int(request.GET.get("month", today.month))
+    except (TypeError, ValueError):
+        month = today.month
+
+    if month < 1 or month > 12:
+        month = today.month
+
+    # Keep year in a sane range to avoid invalid date creation.
+    year = min(max(year, 1900), 2100)
+
+    if month == 1:
+        prev_year, prev_month = year - 1, 12
+    else:
+        prev_year, prev_month = year, month - 1
+
+    if month == 12:
+        next_year, next_month = year + 1, 1
+    else:
+        next_year, next_month = year, month + 1
+
+    weekday_map = {
+        "mon": 0,
+        "tue": 1,
+        "wed": 2,
+        "thu": 3,
+        "fri": 4,
+        "sat": 5,
+        "sun": 6,
+    }
+
+    hobbies_by_weekday = defaultdict(list)
+    recurring_hobbies = Hobby.objects.exclude(recurring_day="").values("name", "recurring_day")
+    for hobby in recurring_hobbies:
+        weekday_index = weekday_map.get(hobby["recurring_day"])
+        if weekday_index is not None:
+            hobbies_by_weekday[weekday_index].append(hobby["name"])
+
+    day_items = defaultdict(list)
+
+    month_events = (
+        Event.objects.filter(
+            Q(creator=request.user) | Q(participants=request.user),
+            date_time__year=year,
+            date_time__month=month,
+        )
+        .select_related("activity")
+        .distinct()
+    )
+
+    for event in month_events:
+        event_date = timezone.localtime(event.date_time).date()
+        if event.activity_id:
+            day_items[event_date].append(event.activity.title)
+        else:
+            day_items[event_date].append(event.title)
+
+    month_calendar = calendar.Calendar(firstweekday=0)
+    weeks = []
+    for week in month_calendar.monthdatescalendar(year, month):
+        week_cells = []
+        for day_date in week:
+            items_for_day = list(day_items[day_date])
+            items_for_day.extend(hobbies_by_weekday.get(day_date.weekday(), []))
+
+            # Preserve insertion order while removing duplicates.
+            unique_items = list(dict.fromkeys(items_for_day))
+
+            week_cells.append(
+                {
+                    "day": day_date.day,
+                    "in_month": day_date.month == month,
+                    "is_today": day_date == today,
+                    "items": unique_items,
+                }
+            )
+        weeks.append(week_cells)
+
+    german_month_names = [
+        "Januar",
+        "Februar",
+        "März",
+        "April",
+        "Mai",
+        "Juni",
+        "Juli",
+        "August",
+        "September",
+        "Oktober",
+        "November",
+        "Dezember",
+    ]
+
+    context = {
+        "app_name": "FLINT",
+        "month_title": f"{german_month_names[month - 1]} {year}",
+        "weeks": weeks,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+    }
+    return render(request, "core/calender.html", context)
 
 def preferences(request):
     context = {

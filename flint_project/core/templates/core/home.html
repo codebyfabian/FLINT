@@ -16,6 +16,7 @@
       <nav>
         <ul class="tabs">
           <li class="tab active"><a href="#">Dashboard</a></li>
+          <li class="tab"><a href="{% url 'calender' %}">Kalender</a></li>
           <li class="tab"><a href="{% url 'activities' %}">Aktivitäten</a></li>
           <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
@@ -50,13 +51,14 @@
             <article class="card planner-widget" id="calendar-widget-card">
               <h3>Kalender</h3>
               <p>Monatsansicht für deine Termine.</p>
+              <p><a href="{% url 'calender' %}">Kalender</a></p>
 
               <!-- Calendar panel: month navigation + weekday labels + generated day cells -->
               <div class="widget-body" id="widget-body">
                 <div class="calendar-mini-header">
                   <button id="mini-prev" type="button" aria-label="Vorheriger Monat">&lt;</button>
                   <strong id="mini-title">Monat Jahr</strong>
-                  <button id="mini-next" type="button" aria-label="Naechster Monat">&gt;</button>
+                  <button id="mini-next" type="button" aria-label="Nächster Monat">&gt;</button>
                 </div>
                 <div class="calendar-mini-weekdays">
                   <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
@@ -69,7 +71,7 @@
                 <div class="day-popup" role="dialog" aria-modal="true" aria-labelledby="day-popup-title">
                   <div class="day-popup-header">
                     <strong id="day-popup-title">Events</strong>
-                    <button id="day-popup-close" type="button" aria-label="Popup schliessen">x</button>
+                    <button id="day-popup-close" type="button" aria-label="Popup schließen">x</button>
                   </div>
                   <ul id="day-popup-list" class="day-popup-list"></ul>
                 </div>
@@ -86,7 +88,7 @@
     (function () {
       // Month labels used in the calendar header and popup date labels.
       const monthNames = [
-        "Januar", "Februar", "Maerz", "April", "Mai", "Juni",
+        "Januar", "Februar", "März", "April", "Mai", "Juni",
         "Juli", "August", "September", "Oktober", "November", "Dezember"
       ];
 

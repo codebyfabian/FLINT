@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>{{ app_name }} - Kalender</title>
+	<link rel="stylesheet" href="{% static 'core/css/calender.css' %}">
+</head>
+<body>
+	<div class="app-layout">
+		<aside class="sidebar" role="navigation" aria-label="Hauptmenü">
+			<div class="sidebar-top">
+				<h2 class="logo">Flint</h2>
+			</div>
+			<nav>
+				<ul class="tabs">
+					<li class="tab"><a href="{% url 'home' %}">Dashboard</a></li>
+					<li class="tab active"><a href="{% url 'calender' %}">Kalender</a></li>
+					<li class="tab"><a href="{% url 'activities' %}">Aktivitäten</a></li>
+					<li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
+					<li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
+				</ul>
+			</nav>
+			<div class="sidebar-footer">&copy; {{ app_name }}</div>
+		</aside>
+
+		<main class="main-content">
+			<section class="calendar-shell">
+				<header class="calendar-header">
+					<h1>Kalender</h1>
+					<p>Monatsansicht</p>
+				</header>
+
+				<div class="calendar-controls">
+					<a class="month-nav" href="{% url 'calender' %}?year={{ prev_year }}&month={{ prev_month }}">&larr; Vorheriger Monat</a>
+					<strong class="month-title">{{ month_title }}</strong>
+					<a class="month-nav" href="{% url 'calender' %}?year={{ next_year }}&month={{ next_month }}">Nächster Monat &rarr;</a>
+				</div>
+
+				<div class="calendar-weekdays" aria-hidden="true">
+					<span>Mo</span>
+					<span>Di</span>
+					<span>Mi</span>
+					<span>Do</span>
+					<span>Fr</span>
+					<span>Sa</span>
+					<span>So</span>
+				</div>
+
+				<div class="calendar-grid" role="table" aria-label="Monatskalender {{ month_title }}">
+					{% for week in weeks %}
+						{% for day in week %}
+							<article class="calendar-day{% if not day.in_month %} is-outside{% endif %}{% if day.is_today %} is-today{% endif %}" role="cell">
+								<div class="day-top">
+									<span class="day-number">{{ day.day }}</span>
+								</div>
+								<ul class="day-items">
+									{% for item in day.items %}
+										<li>{{ item }}</li>
+									{% empty %}
+										<li class="empty-item">Keine Aktivitäten</li>
+									{% endfor %}
+								</ul>
+							</article>
+						{% endfor %}
+					{% endfor %}
+				</div>
+			</section>
+		</main>
+	</div>
+</body>
+</html>
