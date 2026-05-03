@@ -345,6 +345,15 @@ body {
   border-color: #badcf8;
 }
 
+.pill-btn.selected {
+  background: linear-gradient(135deg, #74cda1, #9de1c2) !important;
+  border-color: #5cb88a !important;
+  color: #fff !important;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px rgba(116, 205, 161, 0.4);
+  transform: scale(1.04);
+}
+
 /* Spezifische Button-Farben */
 .badge-egal-yellow { background: #fff3e0; border-color: #ffd8a8; }
 .badge-egal-blue { background: #e0f2f1; border-color: #b2dfdb; }
@@ -379,10 +388,61 @@ body {
   transform: translateY(-2px);
 }
 
+/* Persönlichkeits-Toggle (3 Optionen, volle Breite unter den Boxen) */
+.personality-toggle {
+  margin-top: 16px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+}
+
+.personality-toggle input[type="radio"] {
+  display: none;
+}
+
+.personality-toggle label {
+  flex: 1;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.personality-toggle label:last-child {
+  border-right: none;
+}
+
+.personality-toggle label:hover {
+  background: #e6f3ff;
+}
+
+.personality-toggle input[type="radio"]:checked + label {
+  background: linear-gradient(135deg, #74cda1, #9de1c2);
+  color: white;
+  font-weight: 700;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 /* Responsivität für kleine Screens */
 @media (max-width: 650px) {
   .personality-split {
     flex-direction: column;
+  }
+
+  .personality-toggle label {
+    font-size: 0.8rem;
+    padding: 10px 4px;
   }
 }
 
