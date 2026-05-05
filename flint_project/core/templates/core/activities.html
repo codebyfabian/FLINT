@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>{{ app_name }} – Profil anlegen</title>
+  <title>{{ app_name }} – Aktivitäten</title>
+  <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
   <link rel="stylesheet" href="{% static 'core/css/activities.css' %}">
 </head>
 <body>
@@ -16,11 +17,160 @@
       <nav>
         <ul class="tabs">
           <li class="tab"><a href="{% url 'home' %}">Dashboard</a></li>
-          <li class="tab active>"><a href="#">Aktivitäten</a></li>
+          <li class="tab active"><a href="{% url 'activities' %}">Aktivitäten</a></li>
           <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
         </ul>
       </nav>
       <div class="sidebar-footer">© {{ app_name }}</div>
+    </aside>
+
+    <main class="main-content">
+      <div class="gradient-background">
+        <div class="user-widget" role="status" aria-label="Benutzerinfo">
+          <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
+          <span class="user-name">{{ user.username|default:'Gast' }}</span>
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Abmelden</button>
+          </form>
+        </div>
+
+        <main class="container activities-shell">
+          <section class="cards activities-top-cards">
+            <article class="card">
+              <h3>Bereits dabei</h3>
+              <p>{{ selected_hobbies|length }} Aktivitäten sind schon aktiv.</p>
+            </article>
+            <article class="card">
+              <h3>Zum Auswählen</h3>
+              {% comment %} <p>Diese Widgets kannst du unten zu deinem Kurs hinzufügen.</p> {% endcomment %}
+            </article>
+            <article class="card planner-widget">
+              <h3>Aktivitäten</h3>
+              <p>Wähle aus den Hobbys aus der JSON-Liste.</p>
+            </article>
+          </section>
+
+          <section class="hobby-recommendations selected-block card-surface">
+            <p class="eyebrow">Aktivitäten & Widgets</p>
+            <div class="selection-counter">
+              <span class="counter-label">Bereits dabei</span>
+              <strong data-selected-count>{{ selected_hobbies|length }}</strong>
+              <span>Aktivitäten</span>
+            </div>
+          </section>
+
+          <section class="hobby-recommendations selected-block">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker"></p>
+                <h2>Deine aktuellen Aktivitäten</h2>
+              </div>
+              <p class="section-note" id="selected-note"></p>
+            </div>
+
+            <div class="hobby-cards activity-grid activity-grid--selected" id="selected-grid">
+              <div class="empty-panel{% if selected_hobbies %} is-hidden{% endif %}" id="selected-empty"></div>
+
+              {% for hobby in selected_hobbies %}
+                <article class="hobby-card activity-card is-selected" data-activity-id="{{ hobby.id }}">
+                  <span class="hobby-icon">{{ hobby.icon }}</span>
+                  <span class="hobby-name">{{ hobby.name }}</span>
+                  <span class="hobby-day-badge">{{ hobby.day_of_week }} · {{ hobby.start_time }} Uhr</span>
+                  <p class="activity-details">{{ hobby.location }} · {{ hobby.budget_label }} · {{ hobby.time_label }}</p>
+                  <button class="activity-action activity-action--remove" type="button" data-toggle-activity>
+                    Entfernen
+                  </button>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+
+          <section class="hobby-recommendations">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Zum Auswählen</p>
+                <h2>Weitere Aktivitäten entdecken</h2>
+              </div>
+              <p class="section-note">Diese Widgets sind noch frei. Ein Klick verschiebt sie nach oben.</p>
+            </div>
+
+            <div class="hobby-cards activity-grid" id="available-grid">
+              {% for hobby in available_hobbies %}
+                <article class="hobby-card activity-card" data-activity-id="{{ hobby.id }}">
+                  <span class="hobby-icon">{{ hobby.icon }}</span>
+                  <span class="hobby-name">{{ hobby.name }}</span>
+                  <span class="hobby-day-badge">{{ hobby.day_of_week }} · {{ hobby.start_time }} Uhr</span>
+                  <p class="activity-details">{{ hobby.location }} · {{ hobby.budget_label }} · {{ hobby.time_label }}</p>
+                  <button class="activity-action" type="button" data-toggle-activity>
+                    Dazugehören
+                  </button>
+                </article>
+              {% empty %}
+                <div class="empty-panel">Keine weiteren Aktivitäten verfügbar.</div>
+              {% endfor %}
+            </div>
+          </section>
+        </main>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const selectedGrid = document.getElementById("selected-grid");
+      const availableGrid = document.getElementById("available-grid");
+      const selectedEmpty = document.getElementById("selected-empty");
+      const selectedNote = document.getElementById("selected-note");
+      const selectedCount = document.querySelector("[data-selected-count]");
+
+      if (!selectedGrid || !availableGrid || !selectedEmpty || !selectedCount || !selectedNote) {
+        return;
+      }
+
+      function updateSelectedCount() {
+        selectedCount.textContent = String(selectedGrid.querySelectorAll(".activity-card").length);
+      }
+
+      function updateEmptyState() {
+        const hasCards = selectedGrid.querySelectorAll(".activity-card").length > 0;
+        selectedEmpty.classList.toggle("is-hidden", hasCards);
+        selectedNote.classList.toggle("is-hidden", hasCards);
+      }
+
+      function refreshCardState(card, isSelected) {
+        card.classList.toggle("is-selected", isSelected);
+
+        const button = card.querySelector("[data-toggle-activity]");
+        if (button) {
+          button.textContent = isSelected ? "Entfernen" : "Dazugehören";
+          button.classList.toggle("activity-action--remove", isSelected);
+        }
+      }
+
+      function moveCard(card, targetGrid, isSelected) {
+        targetGrid.appendChild(card);
+        refreshCardState(card, isSelected);
+        updateSelectedCount();
+        updateEmptyState();
+      }
+
+      document.querySelectorAll("[data-toggle-activity]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const card = button.closest(".activity-card");
+          if (!card) {
+            return;
+          }
+
+          const isSelected = card.closest("#selected-grid") !== null;
+          moveCard(card, isSelected ? availableGrid : selectedGrid, !isSelected);
+        });
+      });
+
+      updateSelectedCount();
+      updateEmptyState();
+    })();
+  </script>
 </body>
 </html>
