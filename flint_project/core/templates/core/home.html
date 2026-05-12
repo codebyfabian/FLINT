@@ -16,6 +16,7 @@
       <nav>
         <ul class="tabs">
           <li class="tab active"><a href="#">Dashboard</a></li>
+          <li class="tab"><a href="{% url 'calender' %}">Kalender</a></li>
           <li class="tab"><a href="{% url 'activities' %}">Aktivitäten</a></li>
           <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
@@ -50,17 +51,30 @@
             <article class="card planner-widget" id="calendar-widget-card">
               <h3>Kalender</h3>
               <p>Monatsansicht für deine Termine.</p>
+              <p><a href="{% url 'calender' %}">Kalender</a></p>
 
+              <!-- Calendar panel: month navigation + weekday labels + generated day cells -->
               <div class="widget-body" id="widget-body">
                 <div class="calendar-mini-header">
                   <button id="mini-prev" type="button" aria-label="Vorheriger Monat">&lt;</button>
                   <strong id="mini-title">Monat Jahr</strong>
-                  <button id="mini-next" type="button" aria-label="Naechster Monat">&gt;</button>
+                  <button id="mini-next" type="button" aria-label="Nächster Monat">&gt;</button>
                 </div>
                 <div class="calendar-mini-weekdays">
                   <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
                 </div>
                 <div id="mini-grid" class="calendar-mini-grid"></div>
+              </div>
+
+              <!-- Hidden popup that opens only when a day cell is clicked -->
+              <div id="day-popup-backdrop" class="day-popup-backdrop" hidden>
+                <div class="day-popup" role="dialog" aria-modal="true" aria-labelledby="day-popup-title">
+                  <div class="day-popup-header">
+                    <strong id="day-popup-title">Events</strong>
+                    <button id="day-popup-close" type="button" aria-label="Popup schließen">x</button>
+                  </div>
+                  <ul id="day-popup-list" class="day-popup-list"></ul>
+                </div>
               </div>
             </article>
           </section>
@@ -72,27 +86,47 @@
   <!-- Kalender-Skript -->
   <script>
     (function () {
+      // Month labels used in the calendar header and popup date labels.
       const monthNames = [
-        "Januar", "Februar", "Maerz", "April", "Mai", "Juni",
+        "Januar", "Februar", "März", "April", "Mai", "Juni",
         "Juli", "August", "September", "Oktober", "November", "Dezember"
       ];
+
+      // Recurring hobby data comes from Django as JSON.
+      const recurringHobbies = JSON.parse('{{ recurring_hobbies_json|escapejs }}');
+      // Map recurring_day values from backend to Monday-first weekday indexes.
+      const weekdayMap = {
+        mon: 0,
+        tue: 1,
+        wed: 2,
+        thu: 3,
+        fri: 4,
+        sat: 5,
+        sun: 6
+      };
 
       const miniTitle = document.getElementById("mini-title");
       const miniGrid = document.getElementById("mini-grid");
       const prev = document.getElementById("mini-prev");
       const next = document.getElementById("mini-next");
+      const popupBackdrop = document.getElementById("day-popup-backdrop");
+      const popupTitle = document.getElementById("day-popup-title");
+      const popupList = document.getElementById("day-popup-list");
+      const popupClose = document.getElementById("day-popup-close");
 
-      if (!miniTitle || !miniGrid || !prev || !next) {
+      if (!miniTitle || !miniGrid || !prev || !next || !popupBackdrop || !popupTitle || !popupList || !popupClose) {
         return;
       }
 
       const today = new Date();
       let current = new Date(today.getFullYear(), today.getMonth(), 1);
 
+      // Convert JS weekday (Sun=0) to Monday-first index (Mon=0 ... Sun=6).
       function mondayFirst(day) {
         return day === 0 ? 6 : day - 1;
       }
 
+      // Render one full month grid and attach day metadata for popup content.
       function renderMiniCalendar() {
         const y = current.getFullYear();
         const m = current.getMonth();
@@ -115,6 +149,23 @@
           cell.className = "day";
           cell.textContent = String(d);
 
+          const weekdayIndex = mondayFirst(new Date(y, m, d).getDay());
+          const matches = recurringHobbies.filter(function (item) {
+            return weekdayMap[item.recurring_day] === weekdayIndex;
+          });
+
+          if (matches.length) {
+            cell.classList.add("recurring");
+            cell.title = matches.map(function (item) {
+              return item.name;
+            }).join("\n");
+          }
+
+          cell.dataset.events = JSON.stringify(matches.map(function (item) {
+            return item.name;
+          }));
+          cell.dataset.dateLabel = String(d) + ". " + monthNames[m] + " " + y;
+
           if (d === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
             cell.classList.add("today");
           }
@@ -131,6 +182,55 @@
       next.addEventListener("click", function () {
         current = new Date(current.getFullYear(), current.getMonth() + 1, 1);
         renderMiniCalendar();
+      });
+
+      // Build popup content for the clicked day.
+      function openDayPopup(dateLabel, eventNames) {
+        popupTitle.textContent = "Events am " + dateLabel;
+        popupList.innerHTML = "";
+
+        if (!eventNames.length) {
+          const li = document.createElement("li");
+          li.textContent = "Keine Events an diesem Tag.";
+          popupList.appendChild(li);
+        } else {
+          eventNames.forEach(function (eventName) {
+            const li = document.createElement("li");
+            li.textContent = eventName;
+            popupList.appendChild(li);
+          });
+        }
+
+        popupBackdrop.hidden = false;
+      }
+
+      function closeDayPopup() {
+        popupBackdrop.hidden = true;
+      }
+
+      // Popup opens only on explicit day click.
+      miniGrid.addEventListener("click", function (event) {
+        const cell = event.target.closest(".day");
+        if (!cell || cell.classList.contains("empty")) {
+          return;
+        }
+
+        let eventNames = [];
+        try {
+          eventNames = JSON.parse(cell.dataset.events || "[]");
+        } catch (err) {
+          eventNames = [];
+        }
+
+        openDayPopup(cell.dataset.dateLabel || "", eventNames);
+      });
+
+      popupClose.addEventListener("click", closeDayPopup);
+
+      popupBackdrop.addEventListener("click", function (event) {
+        if (event.target === popupBackdrop) {
+          closeDayPopup();
+        }
       });
 
       renderMiniCalendar();

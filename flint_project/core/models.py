@@ -169,6 +169,16 @@ class Hobby(models.Model):
         ('entspannung', 'Entspannung'),
     ]
 
+    WEEKDAY_CHOICES = [
+        ('mon', 'Montag'),
+        ('tue', 'Dienstag'),
+        ('wed', 'Mittwoch'),
+        ('thu', 'Donnerstag'),
+        ('fri', 'Freitag'),
+        ('sat', 'Samstag'),
+        ('sun', 'Sonntag'),
+    ]
+
     name = models.CharField(max_length=200, verbose_name="Name")
     description = models.TextField(blank=True, verbose_name="Beschreibung")
     category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, verbose_name="Kategorie")
@@ -177,6 +187,13 @@ class Hobby(models.Model):
     time_per_week = models.CharField(max_length=20, choices=TIME_CHOICES, default='2', verbose_name="Zeitaufwand/Woche")
     personality_fit = models.CharField(max_length=20, choices=PERSONALITY_CHOICES, default='both', verbose_name="Persönlichkeit")
     goal = models.CharField(max_length=50, choices=GOAL_CHOICES, verbose_name="Ziel")
+    recurring_day = models.CharField(
+        max_length=3,
+        choices=WEEKDAY_CHOICES,
+        blank=True,
+        default='',
+        verbose_name="Wochentag (wiederkehrend)",
+    )
 
     class Meta:
         verbose_name_plural = "Hobbys"
