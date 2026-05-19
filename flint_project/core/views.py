@@ -1,3 +1,8 @@
+import json
+from pathlib import Path
+
+from django.conf import settings as django_settings
+from django.contrib.auth.decorators import login_required
 # Imports
 import calendar
 import json
@@ -7,6 +12,66 @@ from .forms import CustomUserCreationForm
 from django.contrib.auth.decorators import login_required
 from .models import UserPreference
 from .matching import get_hobby_recommendations
+
+
+CATEGORY_ICONS = {
+    "kreativ": "🎨",
+    "sportlich": "🏃",
+    "musikalisch": "🎵",
+    "natur": "🌿",
+    "technisch": "⚙️",
+    "sozial": "💬",
+    "kulinarisch": "🍳",
+    "gaming": "🎮",
+}
+
+BUDGET_LABELS = {
+    1: "Kostenlos",
+    2: "Niedrig",
+    3: "Mittel",
+    4: "Hoch",
+}
+
+TIME_LABELS = {
+    "1": "Bis 1 Std.",
+    "2": "2-3 Std.",
+    "3": "3-5 Std.",
+    "4": "5+ Std.",
+}
+
+
+def load_activity_widgets():
+    hobbies_file = Path(django_settings.BASE_DIR) / "hobbys.json"
+
+    try:
+        with hobbies_file.open(encoding="utf-8") as file_handle:
+            raw_hobbies = json.load(file_handle)
+    except FileNotFoundError:
+        return []
+
+    widgets = []
+    for entry in raw_hobbies:
+        fields = entry.get("fields", {})
+        category = fields.get("category", "")
+        time_value = str(fields.get("time_per_week", ""))
+        widgets.append(
+            {
+                "id": entry.get("pk"),
+                "name": fields.get("name", ""),
+                "description": fields.get("description", ""),
+                "category": category,
+                "category_label": category.capitalize() if category else "Aktivität",
+                "icon": CATEGORY_ICONS.get(category, "✨"),
+                "location": fields.get("location", ""),
+                "budget_label": BUDGET_LABELS.get(fields.get("budget"), "Budget"),
+                "time_label": TIME_LABELS.get(time_value, "Zeitaufwand"),
+                "day_of_week": fields.get("day_of_week", ""),
+                "start_time": fields.get("start_time", ""),
+                "duration": fields.get("duration", ""),
+            }
+        )
+
+    return widgets
 
 # Create your views here.
 @login_required
@@ -22,7 +87,7 @@ def home(request):
     }
     return render(request, 'core/home.html', context)
 
-@login_required
+
 @login_required
 def calender(request):
     today = timezone.localdate()
@@ -167,9 +232,18 @@ def preferences(request):
     context = {"app_name": "FLINT"}
     return render(request, "core/preferences.html", context)
 
+@login_required
 def activities(request):
+    hobby_widgets = load_activity_widgets()
+    selected_ids = set(request.user.saved_activities.values_list("activity_id", flat=True))
+
+    selected_hobbies = [hobby for hobby in hobby_widgets if hobby["id"] in selected_ids]
+    available_hobbies = [hobby for hobby in hobby_widgets if hobby["id"] not in selected_ids]
+
     context = {
         "app_name": "FLINT",
+        "selected_hobbies": selected_hobbies,
+        "available_hobbies": available_hobbies,
     }
     return render(request, "core/activities.html", context)
 
