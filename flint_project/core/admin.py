@@ -17,6 +17,6 @@ class UserPreferenceAdmin(admin.ModelAdmin):
 
 @admin.register(Hobby)
 class HobbyAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'location', 'budget', 'time_per_week', 'personality_fit', 'goal', 'recurring_day')
-    list_filter = ('category', 'budget', 'personality_fit', 'goal', 'recurring_day')
+    list_display = ('name', 'category', 'location', 'budget', 'time_per_week', 'personality_fit', 'goal', 'day_of_week')
+    list_filter = ('category', 'budget', 'personality_fit', 'goal', 'day_of_week')
     search_fields = ('name', 'location')
