@@ -78,6 +78,27 @@
               </div>
             </article>
           </section>
+
+          <!-- Hobby-Empfehlungen -->
+          {% if has_preferences %}
+            <section class="hobby-recommendations">
+              <h2>Empfehlungen für dich</h2>
+              <div class="hobby-cards">
+                {% for hobby in recommended_hobbies %}
+                  <article class="hobby-card">
+                    <span class="hobby-icon">{% if hobby.category == 'kreativ' %}🎨{% elif hobby.category == 'sportlich' %}🏃{% elif hobby.category == 'musikalisch' %}🎵{% elif hobby.category == 'natur' %}🌿{% elif hobby.category == 'technisch' %}⚙️{% elif hobby.category == 'sozial' %}💬{% elif hobby.category == 'kulinarisch' %}🍳{% elif hobby.category == 'gaming' %}🎮{% endif %}</span>
+                    <span class="hobby-name">{{ hobby.name }}</span>
+                    <span class="hobby-day-badge">{{ hobby.day_of_week }} · {{ hobby.start_time }} Uhr</span>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% else %}
+            <section class="hobby-recommendations empty-state">
+              <p>Füll deine <a href="{% url 'preferences' %}">Präferenzen</a> aus um passende Hobbys zu sehen.</p>
+            </section>
+          {% endif %}
+
         </main>
       </div>
     </main>

@@ -361,3 +361,63 @@ body {
   .hero { flex-direction: column; align-items: flex-start; }
   .hero-image img { max-width: 100%; }
 }
+
+/* ── Hobby-Empfehlungen ── */
+.hobby-recommendations {
+  margin-top: 2rem;
+}
+
+.hobby-recommendations h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0b2540;
+  margin-bottom: 1rem;
+}
+
+/* Gleiche Struktur wie .cards, aber kleinere min-width */
+.hobby-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hobby-card {
+  flex: 1;
+  min-width: 130px;
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(16,24,40,0.04);
+}
+
+.hobby-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.hobby-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0b2540;
+  margin: 0 0 4px 0;
+  display: block;
+}
+
+.hobby-day-badge {
+  font-size: 0.72rem;
+  color: #64748b;
+  display: block;
+}
+
+.empty-state {
+  color: #888;
+  font-size: 0.95rem;
+  margin-top: 1.5rem;
+}
+
+.empty-state a {
+  color: #7c3aed;
+  text-decoration: underline;
+}

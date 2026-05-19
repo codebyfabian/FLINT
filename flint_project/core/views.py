@@ -4,27 +4,25 @@ import json
 from collections import defaultdict
 from django.shortcuts import render, redirect
 from .forms import CustomUserCreationForm
-from .models import Event, Hobby
-from django.db.models import Q
-from django.contrib.auth.decorators import login_required # Für geschützte Ansichten, die nur für angemeldete Benutzer zugänglich sein sollen
-from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from .models import UserPreference
+from .matching import get_hobby_recommendations
 
 # Create your views here.
 @login_required
 def home(request):
-    recurring_hobbies = list(
-        Hobby.objects.exclude(recurring_day='').values('name', 'recurring_day')
-    )
-
-    # Beispiel kontext, lässt Titel & Hero-Bild dynamisch setzen
+    recommended_hobbies = get_hobby_recommendations(request.user, top_n=5)
     context = {
         "title": "Entdecke, wer du wirklich bist.",
         "app_name": "FLINT",
+        "recommended_hobbies": recommended_hobbies,
+        "has_preferences": len(recommended_hobbies) > 0,
         "hero_image": "core/images/Profilbild.jpg",  # Pfad relativ zu static/
-        "recurring_hobbies_json": json.dumps(recurring_hobbies),
+
     }
     return render(request, 'core/home.html', context)
 
+@login_required
 @login_required
 def calender(request):
     today = timezone.localdate()
@@ -139,44 +137,34 @@ def calender(request):
     return render(request, "core/calender.html", context)
 
 def preferences(request):
-    from django.shortcuts import render, redirect
-    from django.contrib.auth.decorators import login_required
-    from .models import UserPreference
-    # Das Präferenz-Objekt für den Nutzer holen oder anlegen
-    pref, created = UserPreference.objects.get_or_create(user=request.user)
-
     if request.method == "POST":
-        # Intro/Extrovertiert + Drinnen/Draußen/Egal
-        pref.personality_type = request.POST.get('personality_type', '')
-        pref.intro_extro_detail = request.POST.get('intro_extro_detail', '')
+        personality_type = request.POST.get("personality_type", "both")
+        budget = request.POST.get("budget", "1")
+        time_per_week = request.POST.get("time_per_week", "1")
+        search_query = request.POST.get("search_query", "")
 
-        # Budget Slider (Slider geht z.B. von 0 bis 3. Wir korrigieren das aufs Model 1-4)
-        budget_val = request.POST.get('budget', '1') # Default '1' vom Slider = 'Niedrig'
-        pref.budget_preference = int(budget_val) + 1
+        # Komma-getrennte Strings in Listen umwandeln, leere Strings abfangen
+        categories_raw = request.POST.get("categories", "")
+        goals_raw = request.POST.get("goals", "")
+        categories_list = [c for c in categories_raw.split(",") if c]
+        goals_list = [g for g in goals_raw.split(",") if g]
 
-        # Time Slider (Model erwartet String '1' bis '4')
-        time_val = request.POST.get('time', '1')
-        pref.time_preference = str(int(time_val) + 1)
+        # Slider-Wert 0-3 → Modell-Wert 1-4
+        budget_value = int(budget) + 1
+        time_value = str(int(time_per_week) + 1)
 
-        # Kategorien und Ziele lesen wir als kommagetrennte Liste ein
-        categories_str = request.POST.get('categories', '')
-        goals_str = request.POST.get('goals', '')
-
-        pref.preferred_categories = [c.strip() for c in categories_str.split(',') if c.strip()]
-        pref.preferred_goals = [g.strip() for g in goals_str.split(',') if g.strip()]
-
-        # Was suchst du gerade (LLM Query)
-        pref.llm_search_query = request.POST.get('llm_search_query', '')
-
-        # Änderungen speichern
+        pref, _ = UserPreference.objects.get_or_create(user=request.user)
+        pref.personality_type = personality_type
+        pref.budget_preference = budget_value
+        pref.time_preference = time_value
+        pref.preferred_categories = categories_list
+        pref.preferred_goals = goals_list
+        pref.llm_search_query = search_query
         pref.save()
 
-        # Weiterleitung zur Home-Seite nach dem Speichern
-        return redirect('home')
+        return redirect("home")
 
-    context = {
-        "app_name": "FLINT",
-    }
+    context = {"app_name": "FLINT"}
     return render(request, "core/preferences.html", context)
 
 def activities(request):
