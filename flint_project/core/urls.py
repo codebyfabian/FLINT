@@ -8,6 +8,7 @@ urlpatterns = [
     path('api/calendar-events/', views.calendar_events_api, name='calendar_events_api'),
     path("praeferenzen/", views.preferences, name="preferences"),
     path("activities/", views.activities, name="activities"),
+    path("activities/toggle/", views.toggle_activity, name="toggle_activity"),
     path("settings/", views.settings, name="settings"),
     
 
