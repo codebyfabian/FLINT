@@ -17,6 +17,7 @@
       <nav>
         <ul class="tabs">
           <li class="tab"><a href="{% url 'home' %}">Dashboard</a></li>
+          <li class="tab"><a href="{% url 'calender' %}">Kalender</a></li>
           <li class="tab active"><a href="{% url 'activities' %}">Aktivitäten</a></li>
           <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
@@ -42,9 +43,7 @@
               <h3>Bereits dabei</h3>
               <p>{{ selected_hobbies|length }} Aktivitäten sind schon aktiv.</p>
             </article>
-            <article class="card">
-              {% comment %} <p>Diese Widgets kannst du unten zu deinem Kurs hinzufügen.</p> {% endcomment %}
-            </article>
+           
             <article class="card planner-widget">
               <h3>Aktivitäten</h3>
               <p>Wähle aus den Hobbys aus der JSON-Liste.</p>
@@ -123,8 +122,10 @@
       const selectedEmpty = document.getElementById("selected-empty");
       const selectedNote = document.getElementById("selected-note");
       const selectedCount = document.querySelector("[data-selected-count]");
+      const toggleUrl = "{% url 'toggle_activity' %}";
+      const csrfToken = document.cookie.split('; ').find((cookie) => cookie.startsWith('csrftoken='))?.split('=')[1] || '';
 
-      if (!selectedGrid || !availableGrid || !selectedEmpty || !selectedCount || !selectedNote) {
+      if (!selectedGrid || !availableGrid || !selectedEmpty || !selectedCount || !selectedNote || !csrfToken) {
         return;
       }
 
@@ -155,15 +156,45 @@
         updateEmptyState();
       }
 
+      async function persistToggle(card) {
+        const response = await fetch(toggleUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            "X-CSRFToken": csrfToken,
+          },
+          body: new URLSearchParams({
+            hobby_id: card.dataset.activityId,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Aktivität konnte nicht gespeichert werden.");
+        }
+
+        return response.json();
+      }
+
       document.querySelectorAll("[data-toggle-activity]").forEach((button) => {
-        button.addEventListener("click", () => {
+        button.addEventListener("click", async () => {
           const card = button.closest(".activity-card");
           if (!card) {
             return;
           }
 
           const isSelected = card.closest("#selected-grid") !== null;
-          moveCard(card, isSelected ? availableGrid : selectedGrid, !isSelected);
+          button.disabled = true;
+
+          try {
+            const data = await persistToggle(card);
+            moveCard(card, data.saved ? selectedGrid : availableGrid, data.saved);
+            selectedCount.textContent = String(data.selected_count);
+          } catch (error) {
+            console.error(error);
+            alert("Die Aktivität konnte nicht gespeichert werden.");
+          } finally {
+            button.disabled = false;
+          }
         });
       });
 

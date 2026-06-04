@@ -98,7 +98,7 @@ class Event(models.Model):
 
 class SavedActivity(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_activities', verbose_name="Nutzer")
-    activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name='saved_by_users',
+    activity = models.ForeignKey('Hobby', on_delete=models.CASCADE, related_name='saved_by_users',
                                  verbose_name="Aktivität")
     saved_at = models.DateTimeField(auto_now_add=True, verbose_name="Gespeichert am")
 

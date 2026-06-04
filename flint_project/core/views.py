@@ -8,14 +8,16 @@ import calendar
 import json
 from collections import defaultdict
 from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404
 from .forms import CustomUserCreationForm
 from django.contrib.auth.decorators import login_required
 from .matching import get_hobby_recommendations
 from django.http import JsonResponse
 from django.db.models import Q
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from .forms import CustomUserCreationForm
-from .models import UserPreference, Event, Hobby, Activity
+from .models import UserPreference, Event, Hobby, Activity, SavedActivity
 
 
 CATEGORY_ICONS = {
@@ -81,9 +83,12 @@ def load_activity_widgets():
 @login_required
 def home(request):
     recommended_hobbies = get_hobby_recommendations(request.user, top_n=5)
+    selected_activity_ids = list(
+        request.user.saved_activities.values_list("activity_id", flat=True)
+    )
 
-    # Prepare recurring hobbies data for the mini calendar
-    recurring_hobbies = Hobby.objects.all()
+    # Prepare the mini calendar from the user's saved hobbies only.
+    recurring_hobbies = request.user.saved_activities.select_related("activity").all()
     recurring_hobbies_data = []
 
     # German to ISO weekday conversion for JS
@@ -97,7 +102,8 @@ def home(request):
         'Sonntag': 6,
     }
 
-    for hobby in recurring_hobbies:
+    for saved_activity in recurring_hobbies:
+        hobby = saved_activity.activity
         iso_day = german_to_iso_weekday.get(hobby.day_of_week)
         if iso_day is not None:
             recurring_hobbies_data.append({
@@ -110,6 +116,7 @@ def home(request):
         "title": "Entdecke, wer du wirklich bist.",
         "app_name": "FLINT",
         "recommended_hobbies": recommended_hobbies,
+        "selected_activity_ids": selected_activity_ids,
         "has_preferences": len(recommended_hobbies) > 0,
         "hero_image": "core/images/Profilbild.jpg",  # Pfad relativ zu static/
         "recurring_hobbies_json": json.dumps(recurring_hobbies_data),
@@ -276,6 +283,27 @@ def activities(request):
     }
     return render(request, "core/activities.html", context)
 
+
+@login_required
+@require_POST
+def toggle_activity(request):
+    hobby_id = request.POST.get("hobby_id")
+    hobby = get_object_or_404(Hobby, pk=hobby_id)
+
+    saved_activity = SavedActivity.objects.filter(user=request.user, activity=hobby).first()
+    if saved_activity:
+        saved_activity.delete()
+        saved = False
+    else:
+        SavedActivity.objects.create(user=request.user, activity=hobby)
+        saved = True
+
+    return JsonResponse({
+        "saved": saved,
+        "hobby_id": hobby.id,
+        "selected_count": request.user.saved_activities.count(),
+    })
+
 @login_required
 def settings(request):
     if request.method == "POST":
@@ -326,26 +354,26 @@ def calendar_events_api(request):
     """API-Endpoint für FullCalendar - gibt alle Events als JSON zurück"""
     events = []
 
-    # ===== EVENTS AUS DATENBANK =====
-    month_events = Event.objects.filter(
-        Q(creator=request.user) | Q(participants=request.user)
-    ).select_related("activity")
+    # # ===== EVENTS AUS DATENBANK =====
+    # month_events = Event.objects.filter(
+    #     Q(creator=request.user) | Q(participants=request.user)
+    # ).select_related("activity")
 
-    for event in month_events:
-        event_title = event.activity.title if event.activity else event.title
-        events.append({
-            'id': f'event-{event.id}',
-            'title': event_title,
-            'start': event.date_time.isoformat(),
-            'location': event.location,
-            'backgroundColor': '#ffe4d6',  # Pastell Lachsrosa
-            'borderColor': '#ffd6cf',
-            'textColor': '#8b5a2b',
-            'extendedProps': {
-                'location': event.location,
-                'description': event.description,
-            }
-        })
+    # for event in month_events:
+    #     event_title = event.activity.title if event.activity else event.title
+    #     events.append({
+    #         'id': f'event-{event.id}',
+    #         'title': event_title,
+    #         'start': event.date_time.isoformat(),
+    #         'location': event.location,
+    #         'backgroundColor': '#ffe4d6',  # Pastell Lachsrosa
+    #         'borderColor': '#ffd6cf',
+    #         'textColor': '#8b5a2b',
+    #         'extendedProps': {
+    #             'location': event.location,
+    #             'description': event.description,
+    #         }
+    #     })
 
     # ===== RECURRING HOBBIES (JEDEN WOCHENTAG) =====
     # Diese Schleife ist JETZT OUTSIDE der Event-Schleife!
@@ -359,24 +387,26 @@ def calendar_events_api(request):
         'Sonntag': 0,
     }
 
-    recurring_hobbies = Hobby.objects.all()
+    recurring_hobbies = request.user.saved_activities.select_related("activity").all()
     for hobby in recurring_hobbies:
+        hobby_activity = hobby.activity
+
         # Konvertiere deutschen Wochentag zu ISO-Wochentag
-        day_num = german_to_iso_weekday.get(hobby.day_of_week, None)
+        day_num = german_to_iso_weekday.get(hobby_activity.day_of_week, None)
         if day_num is not None:
             events.append({
-                'id': f'hobby-{hobby.id}',
-                'title': f'🎯 {hobby.name}',
+                'id': f'hobby-{hobby_activity.id}',
+                'title': f'🎯 {hobby_activity.name}',
                 'daysOfWeek': [str(day_num)],
-                'startTime': hobby.start_time or '10:00',
-                'duration': f'{hobby.duration}m',
+                'startTime': hobby_activity.start_time or '10:00',
+                'duration': f'{hobby_activity.duration}m',
                 'backgroundColor': '#e7f3ff',  # Pastell Babyblau
                 'borderColor': '#d4e8ff',
                 'textColor': '#2c5aa0',
                 'recurring': True,
                 'extendedProps': {
-                    'category': hobby.category,
-                    'location': hobby.location,
+                    'category': hobby_activity.category,
+                    'location': hobby_activity.location,
                 }
             })
 

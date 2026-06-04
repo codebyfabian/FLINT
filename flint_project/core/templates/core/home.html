@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{{ app_name }} – Start</title>
   <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/activities.css' %}">
 </head>
 <body>
   <div class="app-layout">
@@ -85,10 +86,18 @@
               <h2>Empfehlungen für dich</h2>
               <div class="hobby-cards">
                 {% for hobby in recommended_hobbies %}
-                  <article class="hobby-card">
+                  <article class="hobby-card recommended-hobby-card" data-hobby-id="{{ hobby.id }}" data-hobby-name="{{ hobby.name }}" data-hobby-day="{{ hobby.day_of_week }}">
                     <span class="hobby-icon">{% if hobby.category == 'kreativ' %}🎨{% elif hobby.category == 'sportlich' %}🏃{% elif hobby.category == 'musikalisch' %}🎵{% elif hobby.category == 'natur' %}🌿{% elif hobby.category == 'technisch' %}⚙️{% elif hobby.category == 'sozial' %}💬{% elif hobby.category == 'kulinarisch' %}🍳{% elif hobby.category == 'gaming' %}🎮{% endif %}</span>
                     <span class="hobby-name">{{ hobby.name }}</span>
                     <span class="hobby-day-badge">{{ hobby.day_of_week }} · {{ hobby.start_time }} Uhr</span>
+                    <button
+                      class="activity-action{% if hobby.id in selected_activity_ids %} activity-action--remove{% endif %}"
+                      type="button"
+                      data-toggle-home-activity
+                      aria-pressed="{% if hobby.id in selected_activity_ids %}true{% else %}false{% endif %}"
+                    >
+                      {% if hobby.id in selected_activity_ids %}Entfernen{% else %}Dazugehören{% endif %}
+                    </button>
                   </article>
                 {% endfor %}
               </div>
@@ -254,7 +263,99 @@
         }
       });
 
+      // Allow other scripts to update the mini calendar live (e.g. after toggling a recommendation).
+      window.flintMiniCalendar = {
+        addHobby: function (name, recurringDay) {
+          if (!name || !weekdayMap.hasOwnProperty(recurringDay)) {
+            return;
+          }
+          recurringHobbies.push({ name: name, recurring_day: recurringDay });
+          renderMiniCalendar();
+        },
+        removeHobby: function (name) {
+          for (let i = recurringHobbies.length - 1; i >= 0; i--) {
+            if (recurringHobbies[i].name === name) {
+              recurringHobbies.splice(i, 1);
+            }
+          }
+          renderMiniCalendar();
+        }
+      };
+
       renderMiniCalendar();
+    })();
+
+    (function () {
+      const toggleUrl = "{% url 'toggle_activity' %}";
+      const csrfToken = document.cookie.split('; ').find((cookie) => cookie.startsWith('csrftoken='))?.split('=')[1] || '';
+      const buttons = document.querySelectorAll("[data-toggle-home-activity]");
+
+      // German weekday -> mini calendar day code.
+      const germanToCode = {
+        "Montag": "mon",
+        "Dienstag": "tue",
+        "Mittwoch": "wed",
+        "Donnerstag": "thu",
+        "Freitag": "fri",
+        "Samstag": "sat",
+        "Sonntag": "sun",
+      };
+
+      if (!buttons.length || !csrfToken) {
+        return;
+      }
+
+      async function persistToggle(hobbyId) {
+        const response = await fetch(toggleUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            "X-CSRFToken": csrfToken,
+          },
+          body: new URLSearchParams({
+            hobby_id: hobbyId,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Aktivität konnte nicht gespeichert werden.");
+        }
+
+        return response.json();
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", async () => {
+          const card = button.closest(".recommended-hobby-card");
+          if (!card) {
+            return;
+          }
+
+          button.disabled = true;
+
+          try {
+            const data = await persistToggle(card.dataset.hobbyId);
+            const isSaved = Boolean(data.saved);
+            button.textContent = isSaved ? "Entfernen" : "Dazugehören";
+            button.classList.toggle("activity-action--remove", isSaved);
+            button.setAttribute("aria-pressed", isSaved ? "true" : "false");
+
+            // Reflect the change in the mini calendar immediately.
+            if (window.flintMiniCalendar) {
+              if (isSaved) {
+                window.flintMiniCalendar.addHobby(card.dataset.hobbyName, germanToCode[card.dataset.hobbyDay]);
+              } else {
+                window.flintMiniCalendar.removeHobby(card.dataset.hobbyName);
+              }
+            }
+          } catch (error) {
+            console.error(error);
+            alert("Die Aktivität konnte nicht gespeichert werden.");
+          } finally {
+            button.disabled = false;
+          }
+        });
+      });
     })();
   </script>
 </body>
