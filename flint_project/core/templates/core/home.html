@@ -29,7 +29,11 @@
       <div class="gradient-background">
         <!-- User widget top-right -->
         <div class="user-widget" role="status" aria-label="Benutzerinfo">
-          <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
+          {% if user.profile_picture %}
+            <img class="profile-pic" src="{{ user.profile_picture.url }}" alt="Profil" />
+          {% else %}
+            <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
+          {% endif %}
           <span class="user-name">{{ user.username|default:'Gast' }}</span>
             <form method="POST" action="{% url 'logout' %}">
                 {% csrf_token %}
@@ -40,10 +44,6 @@
 
         <main class="container">
           <section class="cards">
-            <article class="card">
-              <h3>Dashboard</h3>
-              <p>Schnellzugriff auf deine Hobbies und Termine.</p>
-            </article>
             <article class="card">
               <h3>Event Planner</h3>
               <p>Plane und verfolge anstehende Events.</p>
