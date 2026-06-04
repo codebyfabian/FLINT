@@ -10,8 +10,12 @@ from collections import defaultdict
 from django.shortcuts import render, redirect
 from .forms import CustomUserCreationForm
 from django.contrib.auth.decorators import login_required
-from .models import UserPreference
 from .matching import get_hobby_recommendations
+from django.http import JsonResponse
+from django.db.models import Q
+from django.utils import timezone
+from .forms import CustomUserCreationForm
+from .models import UserPreference, Event, Hobby, Activity
 
 
 CATEGORY_ICONS = {
@@ -77,13 +81,38 @@ def load_activity_widgets():
 @login_required
 def home(request):
     recommended_hobbies = get_hobby_recommendations(request.user, top_n=5)
+
+    # Prepare recurring hobbies data for the mini calendar
+    recurring_hobbies = Hobby.objects.all()
+    recurring_hobbies_data = []
+
+    # German to ISO weekday conversion for JS
+    german_to_iso_weekday = {
+        'Montag': 0,
+        'Dienstag': 1,
+        'Mittwoch': 2,
+        'Donnerstag': 3,
+        'Freitag': 4,
+        'Samstag': 5,
+        'Sonntag': 6,
+    }
+
+    for hobby in recurring_hobbies:
+        iso_day = german_to_iso_weekday.get(hobby.day_of_week)
+        if iso_day is not None:
+            recurring_hobbies_data.append({
+                'name': hobby.name,
+                'recurring_day': ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][iso_day]
+            })
+
+    import json
     context = {
         "title": "Entdecke, wer du wirklich bist.",
         "app_name": "FLINT",
         "recommended_hobbies": recommended_hobbies,
         "has_preferences": len(recommended_hobbies) > 0,
         "hero_image": "core/images/Profilbild.jpg",  # Pfad relativ zu static/
-
+        "recurring_hobbies_json": json.dumps(recurring_hobbies_data),
     }
     return render(request, 'core/home.html', context)
 
@@ -119,19 +148,19 @@ def calender(request):
         next_year, next_month = year, month + 1
 
     weekday_map = {
-        "mon": 0,
-        "tue": 1,
-        "wed": 2,
-        "thu": 3,
-        "fri": 4,
-        "sat": 5,
-        "sun": 6,
+        "Montag": 0,
+        "Dienstag": 1,
+        "Mittwoch": 2,
+        "Donnerstag": 3,
+        "Freitag": 4,
+        "Samstag": 5,
+        "Sonntag": 6,
     }
 
     hobbies_by_weekday = defaultdict(list)
-    recurring_hobbies = Hobby.objects.exclude(recurring_day="").values("name", "recurring_day")
+    recurring_hobbies = Hobby.objects.all().values("name", "day_of_week")
     for hobby in recurring_hobbies:
-        weekday_index = weekday_map.get(hobby["recurring_day"])
+        weekday_index = weekday_map.get(hobby["day_of_week"])
         if weekday_index is not None:
             hobbies_by_weekday[weekday_index].append(hobby["name"])
 
@@ -266,3 +295,66 @@ def register(request):
         form = CustomUserCreationForm()  # Wenn die Form ungültig ist, wird sie mit Fehlern zurückgegeben
 
     return render(request, 'core/register.html', {'form': form}) #
+
+
+@login_required
+def calendar_events_api(request):
+    """API-Endpoint für FullCalendar - gibt alle Events als JSON zurück"""
+    events = []
+
+    # ===== EVENTS AUS DATENBANK =====
+    month_events = Event.objects.filter(
+        Q(creator=request.user) | Q(participants=request.user)
+    ).select_related("activity")
+
+    for event in month_events:
+        event_title = event.activity.title if event.activity else event.title
+        events.append({
+            'id': f'event-{event.id}',
+            'title': event_title,
+            'start': event.date_time.isoformat(),
+            'location': event.location,
+            'backgroundColor': '#ffe4d6',  # Pastell Lachsrosa
+            'borderColor': '#ffd6cf',
+            'textColor': '#8b5a2b',
+            'extendedProps': {
+                'location': event.location,
+                'description': event.description,
+            }
+        })
+
+    # ===== RECURRING HOBBIES (JEDEN WOCHENTAG) =====
+    # Diese Schleife ist JETZT OUTSIDE der Event-Schleife!
+    german_to_iso_weekday = {
+        'Montag': 1,
+        'Dienstag': 2,
+        'Mittwoch': 3,
+        'Donnerstag': 4,
+        'Freitag': 5,
+        'Samstag': 6,
+        'Sonntag': 0,
+    }
+
+    recurring_hobbies = Hobby.objects.all()
+    for hobby in recurring_hobbies:
+        # Konvertiere deutschen Wochentag zu ISO-Wochentag
+        day_num = german_to_iso_weekday.get(hobby.day_of_week, None)
+        if day_num is not None:
+            events.append({
+                'id': f'hobby-{hobby.id}',
+                'title': f'🎯 {hobby.name}',
+                'daysOfWeek': [str(day_num)],
+                'startTime': hobby.start_time or '10:00',
+                'duration': f'{hobby.duration}m',
+                'backgroundColor': '#e7f3ff',  # Pastell Babyblau
+                'borderColor': '#d4e8ff',
+                'textColor': '#2c5aa0',
+                'recurring': True,
+                'extendedProps': {
+                    'category': hobby.category,
+                    'location': hobby.location,
+                }
+            })
+
+    # ===== RETURN JETZT OUTSIDE ALLER SCHLEIFEN =====
+    return JsonResponse(events, safe=False)

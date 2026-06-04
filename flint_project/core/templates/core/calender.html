@@ -6,6 +6,9 @@
 	<meta name="viewport" content="width=device-width,initial-scale=1" />
 	<title>{{ app_name }} - Kalender</title>
 	<link rel="stylesheet" href="{% static 'core/css/calender.css' %}">
+
+	<!-- FullCalendar CSS -->
+	<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.css' rel='stylesheet' />
 </head>
 <body>
 	<div class="app-layout">
@@ -29,45 +32,63 @@
 			<section class="calendar-shell">
 				<header class="calendar-header">
 					<h1>Kalender</h1>
-					<p>Monatsansicht</p>
+					<p>Deine Events und wiederkehrenden Hobbys</p>
 				</header>
 
-				<div class="calendar-controls">
-					<a class="month-nav" href="{% url 'calender' %}?year={{ prev_year }}&month={{ prev_month }}">&larr; Vorheriger Monat</a>
-					<strong class="month-title">{{ month_title }}</strong>
-					<a class="month-nav" href="{% url 'calender' %}?year={{ next_year }}&month={{ next_month }}">Nächster Monat &rarr;</a>
-				</div>
-
-				<div class="calendar-weekdays" aria-hidden="true">
-					<span>Mo</span>
-					<span>Di</span>
-					<span>Mi</span>
-					<span>Do</span>
-					<span>Fr</span>
-					<span>Sa</span>
-					<span>So</span>
-				</div>
-
-				<div class="calendar-grid" role="table" aria-label="Monatskalender {{ month_title }}">
-					{% for week in weeks %}
-						{% for day in week %}
-							<article class="calendar-day{% if not day.in_month %} is-outside{% endif %}{% if day.is_today %} is-today{% endif %}" role="cell">
-								<div class="day-top">
-									<span class="day-number">{{ day.day }}</span>
-								</div>
-								<ul class="day-items">
-									{% for item in day.items %}
-										<li>{{ item }}</li>
-									{% empty %}
-										<li class="empty-item">Keine Aktivitäten</li>
-									{% endfor %}
-								</ul>
-							</article>
-						{% endfor %}
-					{% endfor %}
-				</div>
+				<!-- FullCalendar Container -->
+				<div id="calendar"></div>
 			</section>
 		</main>
 	</div>
+
+	<!-- FullCalendar JavaScript -->
+	<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.js'></script>
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			var calendarEl = document.getElementById('calendar');
+			var calendar = new FullCalendar.Calendar(calendarEl, {
+				initialView: 'dayGridMonth',
+				headerToolbar: {
+					left: 'prev,next today',
+					center: 'title',
+					right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+				},
+				locale: 'de',
+				height: 'auto',
+				contentHeight: 'auto',
+
+				// Deine Events von der API laden
+				events: {
+					url: '{% url "calendar_events_api" %}',
+					failure: function() {
+						alert('Fehler beim Laden der Events');
+					}
+				},
+
+				// Event-Klick Handler
+				eventClick: function(info) {
+					var event = info.event;
+					var title = event.title;
+					var start = event.start ? event.start.toLocaleString('de-DE') : 'Kein Datum';
+					var location = event.extendedProps.location || 'Kein Ort';
+
+					alert(title + '\n' + start + '\n' + 'Ort: ' + location);
+				},
+
+				// Styling
+				dayCellClassNames: function(info) {
+					if (info.isToday) {
+						return 'today-cell';
+					}
+					return '';
+				},
+
+				// Deutsche Wochentage
+				daysShort: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
+			});
+
+			calendar.render();
+		});
+	</script>
 </body>
 </html>

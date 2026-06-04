@@ -168,20 +168,20 @@ body {
 }
 
 .calendar-mini-grid .day.today {
-  background: #ffd6cf;
+  background: #ffe4d6;
   font-weight: 700;
 }
 
 /* Recurring day markers (days with at least one event) */
 .calendar-mini-grid .day.recurring {
-  background: #dc2626;
-  color: #ffffff;
+  background: #bfdbfe;
+  color: #2c5aa0;
   font-weight: 700;
 }
 
 .calendar-mini-grid .day.today.recurring {
-  background: #b91c1c;
-  color: #ffffff;
+  background: #e7f3ff;
+  color: #2c5aa0;
 }
 
 /* Backdrop for the click-open event popup */

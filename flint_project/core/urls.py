@@ -5,6 +5,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 urlpatterns = [
     path('', views.home, name='home'),
     path('calender/', views.calender, name='calender'),
+    path('api/calendar-events/', views.calendar_events_api, name='calendar_events_api'),
     path("praeferenzen/", views.preferences, name="preferences"),
     path("activities/", views.activities, name="activities"),
     path("settings/", views.settings, name="settings"),

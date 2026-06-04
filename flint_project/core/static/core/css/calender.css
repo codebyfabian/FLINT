@@ -257,6 +257,113 @@ body {
   }
 }
 
+/* ===== FullCalendar Styling ===== */
+
+#calendar {
+	background: transparent;
+}
+
+.fc {
+	font-family: 'Inter', system-ui, sans-serif;
+}
+
+.fc .fc-button-primary {
+	background-color: #ffe4d6;
+	border-color: #ffd6cf;
+	color: #b8860b;
+	font-weight: 600;
+	box-shadow: 0 2px 4px rgba(255, 209, 178, 0.3);
+}
+
+.fc .fc-button-primary:hover {
+	background-color: #ffd6cf;
+	border-color: #ffc4b3;
+	color: #8b6914;
+}
+
+.fc .fc-button-primary.fc-button-active {
+	background-color: #ffc4b3;
+	border-color: #ffb3a0;
+	color: #7a5c0f;
+}
+
+.fc .fc-col-header {
+	background: #fef3ea;
+	color: #b8860b;
+	font-weight: 600;
+}
+
+.fc .fc-daygrid-day {
+	background: #ffffff;
+	border-color: #ffeee3;
+}
+
+.fc .fc-daygrid-day.fc-day-other {
+	background: #fffbf7;
+	opacity: 0.7;
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+	background-color: rgba(255, 228, 214, 0.3);
+	border-color: #ffe4d6;
+	border-width: 2px;
+}
+
+.fc .fc-daygrid-day-number {
+	color: #b8860b;
+	font-weight: 700;
+	padding: 8px 8px 0 8px;
+}
+
+.fc .fc-event {
+	border-radius: 8px;
+	padding: 3px 6px;
+	font-size: 0.85rem;
+	border: none !important;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.fc .fc-event-title {
+	font-weight: 600;
+	white-space: normal;
+}
+
+.fc .fc-daygrid-event {
+	margin: 1px 2px;
+}
+
+.fc .fc-col-header-cell {
+	padding: 10px 0 !important;
+}
+
+.fc .fc-daygrid-day-frame {
+	position: relative;
+}
+
+/* Event-Farben für verschiedene Typen */
+.fc-event[data-eventid^="event-"] {
+	background-color: #ffe4d6 !important;
+	border-color: #ffd6cf !important;
+}
+
+.fc-event[data-eventid^="event-"] .fc-event-title {
+	color: #8b5a2b;
+}
+
+.fc-event[data-eventid^="hobby-"] {
+	background-color: #e7f3ff !important;
+	border-color: #d4e8ff !important;
+}
+
+.fc-event[data-eventid^="hobby-"] .fc-event-title {
+	color: #2c5aa0;
+}
+
+/* Heute markieren */
+.today-cell {
+	border-color: #ffe4d6 !important;
+}
+
 
 
 
