@@ -395,6 +395,14 @@ body {
   flex-direction: column;
 }
 
+/* Kleinere "Dazugehören"-Buttons nur in den Dashboard-Empfehlungen */
+.recommended-hobby-card .activity-action {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+}
+
 .hobby-icon {
   font-size: 1.7rem;
   line-height: 1;
