@@ -48,19 +48,8 @@
           <input class="text-input" type="password" name="new_password" placeholder="Neues Passwort">
         </div>
 
-        <div class="section">
-          <h3>Sprache und Region</h3>
-          <div class="option-row">
-            <select class="text-input" name="language">
-              <option value="de" selected>Deutsch</option>
-              <option value="en">English</option>
-            </select>
-            <select class="text-input" name="timezone">
-              <option value="Europe/Berlin" selected>Europe/Berlin</option>
-              <option value="UTC">UTC</option>
-            </select>
-          </div>
-        </div>
+
+
         <button type="submit" class="btn-primary">Einstellungen speichern</button>
         <button type="button" class="btn-primary" onclick="window.location.href='{% url 'home' %}'">
   Zur Startseite

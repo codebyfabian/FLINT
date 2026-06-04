@@ -28,30 +28,14 @@
 
     <main class="main-content">
       <div class="gradient-background">
-        <div class="user-widget" role="status" aria-label="Benutzerinfo">
-          <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
-          <span class="user-name">{{ user.username|default:'Gast' }}</span>
-          <form method="POST" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Abmelden</button>
-          </form>
-        </div>
+
 
         <main class="container activities-shell">
           <section class="cards activities-top-cards">
-            <article class="card">
-              <h3>Bereits dabei</h3>
-              <p>{{ selected_hobbies|length }} Aktivitäten sind schon aktiv.</p>
-            </article>
-           
-            <article class="card planner-widget">
-              <h3>Aktivitäten</h3>
-              <p>Wähle aus den Hobbys aus der JSON-Liste.</p>
-            </article>
-          </section>
+
 
           <section class="hobby-recommendations selected-block card-surface">
-            <p class="eyebrow">Aktivitäten & Widgets</p>
+            <p class="eyebrow">Anzahl deiner gebuchten Aktivitäten</p>
             <div class="selection-counter">
               <span class="counter-label">Bereits dabei</span>
               <strong data-selected-count>{{ selected_hobbies|length }}</strong>

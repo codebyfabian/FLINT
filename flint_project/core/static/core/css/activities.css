@@ -4,11 +4,19 @@
 }
 
 .activities-top-cards {
-  margin-top: 20px;
+  margin-top: 4px;
 }
 
 .selected-block {
   margin-top: 24px;
+}
+
+/* Überschrift "Anzahl deiner gebuchten Aktivitäten" */
+.eyebrow {
+  font-size: 1.4rem;   /* hier die Schriftgröße anpassen */
+  font-weight: 700;
+  margin: 0 0 10px 0;
+  color: #0b2540;
 }
 
 .selected-block h1 {

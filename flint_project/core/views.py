@@ -108,7 +108,8 @@ def home(request):
         if iso_day is not None:
             recurring_hobbies_data.append({
                 'name': hobby.name,
-                'recurring_day': ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][iso_day]
+                'recurring_day': ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][iso_day],
+                'start_time': hobby.start_time,
             })
 
     import json
@@ -237,6 +238,7 @@ def calender(request):
     }
     return render(request, "core/calender.html", context)
 
+@login_required
 def preferences(request):
     if request.method == "POST":
         personality_type = request.POST.get("personality_type", "both")
@@ -265,7 +267,18 @@ def preferences(request):
 
         return redirect("home")
 
-    context = {"app_name": "FLINT"}
+    # GET: bereits gespeicherte Präferenzen laden, damit die Auswahl erhalten bleibt.
+    pref = UserPreference.objects.filter(user=request.user).first()
+    context = {
+        "app_name": "FLINT",
+        "selected_personality": (pref.personality_type or "both") if pref else "both",
+        # Slider im HTML laufen 0-3, im Modell 1-4 -> zurückrechnen.
+        "budget_slider": (pref.budget_preference - 1) if pref else 1,
+        "time_slider": (int(pref.time_preference) - 1) if pref and pref.time_preference else 1,
+        "selected_categories": (pref.preferred_categories or []) if pref else [],
+        "selected_goals": (pref.preferred_goals or []) if pref else [],
+        "search_query": (pref.llm_search_query or "") if pref else "",
+    }
     return render(request, "core/preferences.html", context)
 
 @login_required

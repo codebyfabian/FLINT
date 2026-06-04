@@ -20,10 +20,6 @@
   <!-- Header -->
   <header class="top-header">
     <a href="{% url 'home' %}" class="back-btn">← Home</a>
-    <div class="logo">Flint</div>
-    <div class="progress-container">
-      <div class="progress-bar"></div>
-    </div>
   </header>
 
   <div class="page-wrapper">
@@ -36,8 +32,8 @@
       {% csrf_token %}
 
       <!-- Versteckte Inputs für Mehrfachauswahl — werden per JavaScript befüllt -->
-      <input type="hidden" name="categories" id="categories-input" value="">
-      <input type="hidden" name="goals" id="goals-input" value="">
+      <input type="hidden" name="categories" id="categories-input" value="{{ selected_categories|join:',' }}">
+      <input type="hidden" name="goals" id="goals-input" value="{{ selected_goals|join:',' }}">
 
       <main class="preferences-card">
 
@@ -73,13 +69,13 @@
 
           <!-- Einzige Auswahl: ein Radio-Toggle über alle drei Optionen -->
           <div class="toggle-group personality-toggle">
-            <input type="radio" id="pers-intro" name="personality_type" value="introvertiert">
+            <input type="radio" id="pers-intro" name="personality_type" value="introvertiert" {% if selected_personality == 'introvertiert' %}checked{% endif %}>
             <label for="pers-intro">🏠 Introvertiert</label>
 
-            <input type="radio" id="pers-egal" name="personality_type" value="both" checked>
+            <input type="radio" id="pers-egal" name="personality_type" value="both" {% if selected_personality == 'both' %}checked{% endif %}>
             <label for="pers-egal">🥚 Egal</label>
 
-            <input type="radio" id="pers-extro" name="personality_type" value="extrovertiert">
+            <input type="radio" id="pers-extro" name="personality_type" value="extrovertiert" {% if selected_personality == 'extrovertiert' %}checked{% endif %}>
             <label for="pers-extro">🌳 Extrovertiert</label>
           </div>
         </div>
@@ -94,7 +90,7 @@
               <span class="label-text">Budget</span>
             </div>
             <div class="slider-full-width">
-              <input type="range" min="0" max="3" value="1" id="budgetRange" name="budget" class="custom-slider budget-slider">
+              <input type="range" min="0" max="3" value="{{ budget_slider }}" id="budgetRange" name="budget" class="custom-slider budget-slider">
               <div class="slider-ticks" id="budgetTicks">
                 <span>Kostenlos</span>
                 <span>Niedrig</span>
@@ -110,7 +106,7 @@
               <span class="label-text">Zeit pro Woche</span>
             </div>
             <div class="slider-full-width">
-              <input type="range" min="0" max="3" value="1" id="timeRange" name="time_per_week" class="custom-slider time-slider">
+              <input type="range" min="0" max="3" value="{{ time_slider }}" id="timeRange" name="time_per_week" class="custom-slider time-slider">
               <div class="slider-ticks" id="timeTicks">
                 <span>Bis 1 Std.</span>
                 <span>2-3 Std.</span>
@@ -154,14 +150,14 @@
         <div class="section">
           <h3>Was begeistert dich?</h3>
           <div class="option-row">
-            <button type="button" class="pill-btn" data-value="kreativ" style="background: #fff3e0; border-color: #ffe0b2;">🎨 Kreativ</button>
-            <button type="button" class="pill-btn" data-value="sportlich" style="background: #e8f5e9; border-color: #c8e6c9;">🏀 Sportlich</button>
-            <button type="button" class="pill-btn" data-value="technisch" style="background: #e3f2fd; border-color: #bbdefb;">⚙️ Technisch</button>
-            <button type="button" class="pill-btn" data-value="sozial" style="background: #fce4ec; border-color: #f8bbd0;">💬 Sozial</button>
-            <button type="button" class="pill-btn" data-value="musikalisch" style="background: #f3e5f5; border-color: #e1bee7;">🎵 Musikalisch</button>
-            <button type="button" class="pill-btn" data-value="natur" style="background: #e0f2f1; border-color: #b2dfdb;">🌿 Natur</button>
-            <button type="button" class="pill-btn" data-value="kulinarisch" style="background: #fff8e1; border-color: #fff59d;">🍳 Kulinarisch</button>
-            <button type="button" class="pill-btn" data-value="gaming" style="background: #e0f7fa; border-color: #b2ebf2;">🎮 Gaming</button>
+            <button type="button" class="pill-btn" data-value="kreativ" {% if 'kreativ' in selected_categories %}data-selected{% endif %} style="background: #fff3e0; border-color: #ffe0b2;">🎨 Kreativ</button>
+            <button type="button" class="pill-btn" data-value="sportlich" {% if 'sportlich' in selected_categories %}data-selected{% endif %} style="background: #e8f5e9; border-color: #c8e6c9;">🏀 Sportlich</button>
+            <button type="button" class="pill-btn" data-value="technisch" {% if 'technisch' in selected_categories %}data-selected{% endif %} style="background: #e3f2fd; border-color: #bbdefb;">⚙️ Technisch</button>
+            <button type="button" class="pill-btn" data-value="sozial" {% if 'sozial' in selected_categories %}data-selected{% endif %} style="background: #fce4ec; border-color: #f8bbd0;">💬 Sozial</button>
+            <button type="button" class="pill-btn" data-value="musikalisch" {% if 'musikalisch' in selected_categories %}data-selected{% endif %} style="background: #f3e5f5; border-color: #e1bee7;">🎵 Musikalisch</button>
+            <button type="button" class="pill-btn" data-value="natur" {% if 'natur' in selected_categories %}data-selected{% endif %} style="background: #e0f2f1; border-color: #b2dfdb;">🌿 Natur</button>
+            <button type="button" class="pill-btn" data-value="kulinarisch" {% if 'kulinarisch' in selected_categories %}data-selected{% endif %} style="background: #fff8e1; border-color: #fff59d;">🍳 Kulinarisch</button>
+            <button type="button" class="pill-btn" data-value="gaming" {% if 'gaming' in selected_categories %}data-selected{% endif %} style="background: #e0f7fa; border-color: #b2ebf2;">🎮 Gaming</button>
           </div>
         </div>
 
@@ -169,11 +165,11 @@
         <div class="section">
           <h3>Beschreibe dein Ziel:</h3>
           <div class="option-row">
-            <button type="button" class="pill-btn" data-goal="spass" style="background: #fff9c4; border-color: #fff59d;">🎉 Spaß</button>
-            <button type="button" class="pill-btn" data-goal="leute" style="background: #e3f2fd; border-color: #bbdefb;">👋 Neue Leute</button>
-            <button type="button" class="pill-btn" data-goal="entspannung" style="background: #e8f5e9; border-color: #c8e6c9;">🧘 Entspannung</button>
+            <button type="button" class="pill-btn" data-goal="spass" {% if 'spass' in selected_goals %}data-selected{% endif %} style="background: #fff9c4; border-color: #fff59d;">🎉 Spaß</button>
+            <button type="button" class="pill-btn" data-goal="leute" {% if 'leute' in selected_goals %}data-selected{% endif %} style="background: #e3f2fd; border-color: #bbdefb;">👋 Neue Leute</button>
+            <button type="button" class="pill-btn" data-goal="entspannung" {% if 'entspannung' in selected_goals %}data-selected{% endif %} style="background: #e8f5e9; border-color: #c8e6c9;">🧘 Entspannung</button>
           </div>
-          <input type="text" name="search_query" placeholder="Was suchst du gerade?"
+          <input type="text" name="search_query" placeholder="Was suchst du gerade?" value="{{ search_query }}"
                  class="text-input" style="background: #faf5ff; border: 1px solid #e9d5ff; color: #4c1d95;">
         </div>
 
@@ -221,6 +217,13 @@
           boxShadow: btn.style.boxShadow,
           transform: btn.style.transform,
         };
+
+        // Bereits gespeicherte Auswahl beim Laden wiederherstellen
+        if (btn.hasAttribute('data-selected')) {
+          const val = btn.dataset.value || btn.dataset.goal;
+          selected.add(val);
+          Object.assign(btn.style, SELECTED_STYLE);
+        }
 
         btn.addEventListener('click', () => {
           const val = btn.dataset.value || btn.dataset.goal;

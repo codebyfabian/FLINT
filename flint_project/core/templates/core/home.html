@@ -45,10 +45,6 @@
 
         <main class="container">
           <section class="cards">
-            <article class="card">
-              <h3>Event Planner</h3>
-              <p>Plane und verfolge anstehende Events.</p>
-            </article>
             <article class="card planner-widget" id="calendar-widget-card">
               <h3>Kalender</h3>
               <p>Monatsansicht für deine Termine.</p>
@@ -86,7 +82,7 @@
               <h2>Empfehlungen für dich</h2>
               <div class="hobby-cards">
                 {% for hobby in recommended_hobbies %}
-                  <article class="hobby-card recommended-hobby-card" data-hobby-id="{{ hobby.id }}" data-hobby-name="{{ hobby.name }}" data-hobby-day="{{ hobby.day_of_week }}">
+                  <article class="hobby-card recommended-hobby-card" data-hobby-id="{{ hobby.id }}" data-hobby-name="{{ hobby.name }}" data-hobby-day="{{ hobby.day_of_week }}" data-hobby-time="{{ hobby.start_time }}">
                     <span class="hobby-icon">{% if hobby.category == 'kreativ' %}🎨{% elif hobby.category == 'sportlich' %}🏃{% elif hobby.category == 'musikalisch' %}🎵{% elif hobby.category == 'natur' %}🌿{% elif hobby.category == 'technisch' %}⚙️{% elif hobby.category == 'sozial' %}💬{% elif hobby.category == 'kulinarisch' %}🍳{% elif hobby.category == 'gaming' %}🎮{% endif %}</span>
                     <span class="hobby-name">{{ hobby.name }}</span>
                     <span class="hobby-day-badge">{{ hobby.day_of_week }} · {{ hobby.start_time }} Uhr</span>
@@ -184,16 +180,17 @@
             return weekdayMap[item.recurring_day] === weekdayIndex;
           });
 
-          if (matches.length) {
-            cell.classList.add("recurring");
-            cell.title = matches.map(function (item) {
-              return item.name;
-            }).join("\n");
+          // Format "Name · HH:MM Uhr" (time only if available).
+          function formatEvent(item) {
+            return item.start_time ? item.name + " · " + item.start_time + " Uhr" : item.name;
           }
 
-          cell.dataset.events = JSON.stringify(matches.map(function (item) {
-            return item.name;
-          }));
+          if (matches.length) {
+            cell.classList.add("recurring");
+            cell.title = matches.map(formatEvent).join("\n");
+          }
+
+          cell.dataset.events = JSON.stringify(matches.map(formatEvent));
           cell.dataset.dateLabel = String(d) + ". " + monthNames[m] + " " + y;
 
           if (d === today.getDate() && m === today.getMonth() && y === today.getFullYear()) {
@@ -265,11 +262,11 @@
 
       // Allow other scripts to update the mini calendar live (e.g. after toggling a recommendation).
       window.flintMiniCalendar = {
-        addHobby: function (name, recurringDay) {
+        addHobby: function (name, recurringDay, startTime) {
           if (!name || !weekdayMap.hasOwnProperty(recurringDay)) {
             return;
           }
-          recurringHobbies.push({ name: name, recurring_day: recurringDay });
+          recurringHobbies.push({ name: name, recurring_day: recurringDay, start_time: startTime });
           renderMiniCalendar();
         },
         removeHobby: function (name) {
@@ -343,7 +340,7 @@
             // Reflect the change in the mini calendar immediately.
             if (window.flintMiniCalendar) {
               if (isSaved) {
-                window.flintMiniCalendar.addHobby(card.dataset.hobbyName, germanToCode[card.dataset.hobbyDay]);
+                window.flintMiniCalendar.addHobby(card.dataset.hobbyName, germanToCode[card.dataset.hobbyDay], card.dataset.hobbyTime);
               } else {
                 window.flintMiniCalendar.removeHobby(card.dataset.hobbyName);
               }
