@@ -249,9 +249,27 @@ def activities(request):
 
 @login_required
 def settings(request):
-    if request.method == "POST" and request.FILES.get("profile_picture"):
-        request.user.profile_picture = request.FILES["profile_picture"]
-        request.user.save()
+    if request.method == "POST":
+        user = request.user
+
+        new_email = request.POST.get("email", "").strip()
+        if new_email and new_email != user.email:
+            user.email = new_email
+
+        new_password = request.POST.get("new_password", "").strip()
+        if new_password:
+            user.set_password(new_password)
+
+        if request.FILES.get("profile_picture"):
+            user.profile_picture = request.FILES["profile_picture"]
+
+        user.save()
+
+        # Session-Hash erneuern, sonst wird der User nach Passwortänderung ausgeloggt
+        if new_password:
+            from django.contrib.auth import update_session_auth_hash
+            update_session_auth_hash(request, user)
+
         return redirect("settings")
 
     context = {
