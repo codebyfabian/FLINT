@@ -247,7 +247,13 @@ def activities(request):
     }
     return render(request, "core/activities.html", context)
 
+@login_required
 def settings(request):
+    if request.method == "POST" and request.FILES.get("profile_picture"):
+        request.user.profile_picture = request.FILES["profile_picture"]
+        request.user.save()
+        return redirect("settings")
+
     context = {
         "app_name": "FLINT",
     }
