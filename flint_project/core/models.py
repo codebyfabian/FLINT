@@ -11,6 +11,7 @@ class CustomUser(AbstractUser):
     age = models.IntegerField(default=0)
     country = models.CharField(max_length=100, default='')
     city = models.CharField(max_length=100, default='')
+    profile_picture = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name="Profilbild")
 
 
 class Activity(models.Model):

@@ -20,7 +20,7 @@
     </div>
 
     <main class="preferences-card">
-      <form method="post">
+      <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
         <div class="section">
@@ -32,29 +32,20 @@
         </div>
 
         <div class="section">
+          <h3>Profilbild</h3>
+          {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="Aktuelles Profilbild" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:12px;">
+          {% endif %}
+          <input class="text-input" type="file" name="profile_picture" accept="image/*">
+        </div>
+
+        <div class="section">
           <h3>Sicherheit</h3>
           <div class="option-row">
             {% comment %} <label class="pill-btn"><input type="checkbox" name="two_factor"> Zwei-Faktor-Authentifizierung</label> {% endcomment %}
             <label class="pill-btn"><input type="checkbox" name="login_alerts" checked> Login-Benachrichtigungen</label>
           </div>
           <input class="text-input" type="password" name="new_password" placeholder="Neues Passwort">
-        </div>
-
-        <div class="section">
-          <h3>Benachrichtigungen</h3>
-          <div class="option-row">
-            <label class="pill-btn"><input type="checkbox" name="email_notifications" checked> E-Mail</label>
-            <label class="pill-btn"><input type="checkbox" name="push_notifications"> Push</label>
-            <label class="pill-btn"><input type="checkbox" name="weekly_digest" checked> Wöchentliche Zusammenfassung</label>
-          </div>
-        </div>
-
-        <div class="section">
-          <h3>Datenschutz</h3>
-          <div class="option-row">
-            <label class="pill-btn"><input type="checkbox" name="profile_public"> Profil öffentlich sichtbar</label>
-            <label class="pill-btn"><input type="checkbox" name="show_activity" checked> Aktivitäten anzeigen</label>
-          </div>
         </div>
 
         <div class="section">
