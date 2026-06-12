@@ -1,7 +1,7 @@
 from .models import Hobby, UserPreference
 
 
-def get_hobby_recommendations(user, top_n=5):
+def get_hobby_recommendations(user, top_n=10):
     """
     Gibt die top_n passendsten Hobbys für einen User zurück.
     Gibt eine leere Liste zurück wenn der User noch keine Präferenzen gespeichert hat.
@@ -58,7 +58,7 @@ def get_hobby_recommendations(user, top_n=5):
             query_words = [w.lower() for w in pref.llm_search_query.split() if len(w) > 3]
             text = (hobby.name + " " + hobby.description).lower()
             hits = sum(1 for word in query_words if word in text)
-            score += min(hits, 2)
+            score += min(hits, 2) *2
 
         scored.append((score, hobby))
 

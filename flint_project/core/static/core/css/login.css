@@ -24,17 +24,33 @@ body {
 }
 
 .login-logo {
-  text-align: center;
-  margin: 0 0 24px;
-  font-size: 3rem;
-  letter-spacing: 0.6px;
-  font-family: 'Great Vibes', cursive;
-  font-weight: 700;
-  background-image: linear-gradient(180deg, #fff2c9 0%, #f7d27a 30%, #d4af37 65%, #b8860b 100%);
+  display: block;
+  width: fit-content;
+  margin: 0 auto 24px;
+  position: relative;
+  padding-left: 16px;
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 2.6rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  line-height: 1;
+  background-image: linear-gradient(135deg, #f7d27a 0%, #d4af37 55%, #b8860b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+.login-logo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6%;
+  height: 88%;
+  width: 6px;
+  background: linear-gradient(180deg, #d4af37, #b8860b);
+  border-radius: 1px;
 }
 
 .login-box h2 {

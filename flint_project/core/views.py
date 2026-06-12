@@ -82,7 +82,7 @@ def load_activity_widgets():
 # Create your views here.
 @login_required
 def home(request):
-    recommended_hobbies = get_hobby_recommendations(request.user, top_n=5)
+    recommended_hobbies = get_hobby_recommendations(request.user, top_n=10)
     selected_activity_ids = list(
         request.user.saved_activities.values_list("activity_id", flat=True)
     )
@@ -428,31 +428,39 @@ def calendar_events_api(request):
 
 @login_required
 def hobby_map(request):
-    """Zeige alle gespeicherten Hobbys des Benutzers auf einer Leaflet-Karte an"""
-    saved_hobbies = request.user.saved_activities.select_related('activity').all()
-    
+    """Zeige Hobbys auf einer Leaflet-Karte an – umschaltbar zwischen allen
+    Hobbys und nur den gespeicherten des Benutzers (diese werden hervorgehoben)."""
+    saved_ids = set(
+        request.user.saved_activities.values_list('activity_id', flat=True)
+    )
+
+    # Alle Hobbys mit gültigen Koordinaten laden
+    hobbies = Hobby.objects.exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+
     hobby_data = []
-    for saved_activity in saved_hobbies:
-        hobby = saved_activity.activity
-        # Nur Hobbys mit Koordinaten anzeigen
-        if hobby.latitude and hobby.longitude:
-            hobby_data.append({
-                'id': hobby.id,
-                'name': hobby.name,
-                'location': hobby.location,
-                'latitude': float(hobby.latitude),
-                'longitude': float(hobby.longitude),
-                'category': hobby.category,
-                'icon': CATEGORY_ICONS.get(hobby.category, '✨'),
-                'day_of_week': hobby.day_of_week,
-                'start_time': hobby.start_time,
-                'budget': hobby.get_budget_display(),
-                'time_per_week': hobby.get_time_per_week_display(),
-            })
-    
+    for hobby in hobbies:
+        hobby_data.append({
+            'id': hobby.id,
+            'name': hobby.name,
+            'location': hobby.location,
+            'latitude': float(hobby.latitude),
+            'longitude': float(hobby.longitude),
+            'category': hobby.category,
+            'icon': CATEGORY_ICONS.get(hobby.category, '✨'),
+            'day_of_week': hobby.day_of_week,
+            'start_time': hobby.start_time,
+            'budget': hobby.get_budget_display(),
+            'time_per_week': hobby.get_time_per_week_display(),
+            'is_saved': hobby.id in saved_ids,
+        })
+
+    saved_count = sum(1 for h in hobby_data if h['is_saved'])
+
     context = {
         'app_name': 'FLINT',
         'hobby_data': json.dumps(hobby_data),
         'has_hobbies': len(hobby_data) > 0,
+        'saved_count': saved_count,
+        'total_count': len(hobby_data),
     }
     return render(request, 'core/hobby_map.html', context)

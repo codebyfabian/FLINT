@@ -117,21 +117,25 @@ body {
 }
 
 .sidebar-footer a {
-  font-size: 14rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 160px;
+  height: 160px;
+  font-size: 90px;
   line-height: 1;
-  color: #072033 !important;
-  transition: transform 200ms ease;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff !important;
   text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 28px rgba(102, 126, 234, 0.35);
   flex-shrink: 0;
-  width: 100%;
-  margin-left: -20px;
 }
 
 .sidebar-footer a:hover {
-  transform: scale(1.05);
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
 }
 
 .sidebar-footer > br {

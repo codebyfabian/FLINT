@@ -10,7 +10,17 @@
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet.markercluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <style>
+    .hobby-marker-dot {
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      box-sizing: border-box;
+    }
+
     .popup-content {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       min-width: 250px;
@@ -34,6 +44,43 @@
 
     .leaflet-popup-content-wrapper {
       border-radius: 8px;
+    }
+
+    .map-toggle {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      margin: 8px 0 14px;
+      background: #eef0f4;
+      border-radius: 10px;
+    }
+
+    .map-toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .map-toggle-btn:hover {
+      color: #222;
+    }
+
+    .map-toggle-btn.active {
+      background: #ffffff;
+      color: #222;
+      box-shadow: 0 2px 6px rgba(16, 24, 40, 0.12);
+    }
+
+    .map-empty-hint {
+      margin: 8px 0;
+      font-size: 14px;
+      color: #888;
     }
   </style>
 </head>
@@ -69,8 +116,16 @@
 
               {% if has_hobbies %}
                 <div class="map-info">
-                  <h3>Übersicht deiner gespeicherten Aktivitäten</h3>
-                  <p>Klicke auf die Marker um mehr Details zu sehen</p>
+                  <h3>Übersicht der Aktivitäten</h3>
+                  <p>Klicke auf die Marker um mehr Details zu sehen. Deine gespeicherten Aktivitäten sind hervorgehoben.</p>
+                  <div class="map-toggle" role="group" aria-label="Anzeige umschalten">
+                    <button id="btnMine" class="map-toggle-btn" type="button">📌 Meine ({{ saved_count }})</button>
+                    <button id="btnAll" class="map-toggle-btn" type="button">🌍 Alle ({{ total_count }})</button>
+                  </div>
+                  <p id="mapEmptyHint" class="map-empty-hint" style="display:none;">
+                    Du hast noch keine Aktivitäten gespeichert –
+                    <a href="{% url 'activities' %}">jetzt Aktivitäten verwalten</a>.
+                  </p>
                 </div>
                 <div class="map-container">
                   <div id="hobbyMap"></div>
@@ -91,6 +146,8 @@
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet.markercluster JS -->
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <script>
     (function() {
@@ -145,23 +202,65 @@
         `;
       }
 
-      // Marker für jedes Hobby hinzufügen
-      hobbyData.forEach(function(hobby) {
+      // Farbiges Icon erzeugen (gespeicherte Hobbys größer + dunkler Rand)
+      function makeIcon(hobby) {
         const color = categoryColors[hobby.category] || '#999999';
-
-        // Erstelle einen Custom Marker
-        const marker = L.circleMarker([hobby.latitude, hobby.longitude], {
-          radius: 8,
-          fillColor: color,
-          color: '#fff',
-          weight: 2,
-          opacity: 1,
-          fillOpacity: 0.8
+        const size = hobby.is_saved ? 22 : 15;
+        const border = hobby.is_saved ? '3px solid #1f2937' : '2px solid #ffffff';
+        return L.divIcon({
+          className: '',
+          html: '<span class="hobby-marker-dot" style="width:' + size + 'px;height:' + size +
+                'px;background:' + color + ';border:' + border + ';"></span>',
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          popupAnchor: [0, -size / 2]
         });
+      }
 
+      // Marker für jedes Hobby erstellen
+      const markers = hobbyData.map(function(hobby) {
+        const marker = L.marker([hobby.latitude, hobby.longitude], { icon: makeIcon(hobby) });
         marker.bindPopup(createPopupContent(hobby));
-        marker.addTo(map);
+        return { marker: marker, isSaved: hobby.is_saved };
       });
+
+      // Cluster-Gruppe: nahe/überlappende Marker werden gebündelt und
+      // fächern beim Klick auf (spiderfy), sodass alle erreichbar bleiben
+      const clusterGroup = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        maxClusterRadius: 45
+      });
+      map.addLayer(clusterGroup);
+
+      const savedCount = markers.filter(function(m) { return m.isSaved; }).length;
+      let mode = savedCount > 0 ? 'mine' : 'all';  // Standard: nur meine, sonst alle
+
+      const btnMine = document.getElementById('btnMine');
+      const btnAll = document.getElementById('btnAll');
+      const emptyHint = document.getElementById('mapEmptyHint');
+
+      function render() {
+        clusterGroup.clearLayers();
+        const visible = markers
+          .filter(function(m) { return mode === 'all' || m.isSaved; })
+          .map(function(m) { return m.marker; });
+
+        clusterGroup.addLayers(visible);
+
+        if (visible.length > 0) {
+          map.fitBounds(clusterGroup.getBounds(), { padding: [40, 40], maxZoom: 14 });
+        }
+
+        btnMine.classList.toggle('active', mode === 'mine');
+        btnAll.classList.toggle('active', mode === 'all');
+        emptyHint.style.display = (mode === 'mine' && savedCount === 0) ? 'block' : 'none';
+      }
+
+      btnMine.addEventListener('click', function() { mode = 'mine'; render(); });
+      btnAll.addEventListener('click', function() { mode = 'all'; render(); });
+
+      render();
     })();
   </script>
 </body>
