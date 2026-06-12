@@ -1,0 +1,170 @@
+{% load static %}
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{{ app_name }} – Karte</title>
+  <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/hobby_map.css' %}">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    .popup-content {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-width: 250px;
+    }
+
+    .popup-content h4 {
+      margin: 0 0 10px 0;
+      color: #222;
+    }
+
+    .popup-content p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .popup-content .popup-label {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" role="navigation" aria-label="Hauptmenü">
+      <div class="sidebar-top">
+        <h2 class="logo">Flint</h2>
+      </div>
+      <nav>
+        <ul class="tabs">
+          <li class="tab"><a href="{% url 'home' %}">Dashboard</a></li>
+          <li class="tab"><a href="{% url 'calender' %}">Kalender</a></li>
+          <li class="tab"><a href="{% url 'activities' %}">Aktivitäten</a></li>
+          <li class="tab"><a href="{% url 'preferences' %}">Präferenzen</a></li>
+          <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
+        </ul>
+      </nav>
+       <div class="sidebar-footer">
+         <a href="{% url 'hobby_map' %}" title="Karte">🌍</a>
+         <span class="sidebar-footer-text">© {{ app_name }}</span>
+       </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="gradient-background">
+        <main class="container">
+          <section class="cards">
+            <article class="card">
+              <div class="section-head">
+                <h2>🗺️ Deine Aktivitäten auf der Karte</h2>
+              </div>
+
+              {% if has_hobbies %}
+                <div class="map-info">
+                  <h3>Übersicht deiner gespeicherten Aktivitäten</h3>
+                  <p>Klicke auf die Marker um mehr Details zu sehen</p>
+                </div>
+                <div class="map-container">
+                  <div id="hobbyMap"></div>
+                </div>
+              {% else %}
+                <div class="empty-map-state">
+                  <h3>📍 Keine Aktivitäten auf der Karte</h3>
+                  <p>Du hast noch keine Aktivitäten mit Standortinformationen.</p>
+                  <p><a href="{% url 'activities' %}">Aktivitäten verwalten</a></p>
+                </div>
+              {% endif %}
+            </article>
+          </section>
+        </main>
+      </div>
+    </main>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    (function() {
+      const hobbyData = JSON.parse('{{ hobby_data|escapejs }}');
+
+      if (!hobbyData || hobbyData.length === 0) {
+        return;
+      }
+
+      // Erstelle Karte mit Zentrum auf Stuttgart (48.7758, 9.1829)
+      // oder auf dem Zentrum aller Hobbys
+      let centerLat = 48.7758;
+      let centerLng = 9.1829;
+
+      if (hobbyData.length > 0) {
+        const avgLat = hobbyData.reduce((sum, h) => sum + h.latitude, 0) / hobbyData.length;
+        const avgLng = hobbyData.reduce((sum, h) => sum + h.longitude, 0) / hobbyData.length;
+        centerLat = avgLat;
+        centerLng = avgLng;
+      }
+
+      const map = L.map('hobbyMap').setView([centerLat, centerLng], 11);
+
+      // OpenStreetMap Tiles
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
+
+      // Kategorie-Farben
+      const categoryColors = {
+        'kreativ': '#ff6b6b',
+        'sportlich': '#4ecdc4',
+        'musikalisch': '#ff9ff3',
+        'natur': '#54a0ff',
+        'technisch': '#48dbfb',
+        'sozial': '#ff9ff3',
+        'kulinarisch': '#ffa502',
+        'gaming': '#a55eea',
+      };
+
+      // Funktion zum Erstellen eines Popup-Inhalts
+      function createPopupContent(hobby) {
+        return `
+          <div class="popup-content">
+            <h4>${hobby.icon} ${hobby.name}</h4>
+            <p><span class="popup-label">Ort:</span> ${hobby.location}</p>
+            <p><span class="popup-label">Wochentag:</span> ${hobby.day_of_week}, ${hobby.start_time} Uhr</p>
+            <p><span class="popup-label">Budget:</span> ${hobby.budget}</p>
+            <p><span class="popup-label">Zeit pro Woche:</span> ${hobby.time_per_week}</p>
+          </div>
+        `;
+      }
+
+      // Marker für jedes Hobby hinzufügen
+      hobbyData.forEach(function(hobby) {
+        const color = categoryColors[hobby.category] || '#999999';
+
+        // Erstelle einen Custom Marker
+        const marker = L.circleMarker([hobby.latitude, hobby.longitude], {
+          radius: 8,
+          fillColor: color,
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.8
+        });
+
+        marker.bindPopup(createPopupContent(hobby));
+        marker.addTo(map);
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
