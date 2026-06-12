@@ -23,7 +23,10 @@
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
         </ul>
       </nav>
-      <div class="sidebar-footer">© {{ app_name }}</div>
+       <div class="sidebar-footer">
+         <a href="{% url 'hobby_map' %}" title="Karte">🌍</a>
+         <span class="sidebar-footer-text">© {{ app_name }}</span>
+       </div>
     </aside>
 
     <main class="main-content">

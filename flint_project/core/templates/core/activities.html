@@ -23,7 +23,10 @@
           <li class="tab"><a href="{% url 'settings' %}">Einstellungen</a></li>
         </ul>
       </nav>
-      <div class="sidebar-footer">© {{ app_name }}</div>
+       <div class="sidebar-footer">
+         <a href="{% url 'hobby_map' %}" title="Karte">🌍</a>
+         <span class="sidebar-footer-text">© {{ app_name }}</span>
+       </div>
     </aside>
 
     <main class="main-content">
@@ -36,11 +39,15 @@
 
           <section class="hobby-recommendations selected-block card-surface">
             <p class="eyebrow">Anzahl deiner gebuchten Aktivitäten</p>
+           <div class="selection-row">
             <div class="selection-counter">
               <span class="counter-label">Bereits dabei</span>
               <strong data-selected-count>{{ selected_hobbies|length }}</strong>
               <span>Aktivitäten</span>
             </div>
+
+            <a href="{% url 'hobby_map' %}" class="map-icon-btn" title="Auf Karte anzeigen">🌍</a>
+           </div>
           </section>
 
           <section class="hobby-recommendations selected-block">

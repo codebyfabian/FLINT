@@ -190,6 +190,8 @@ class Hobby(models.Model):
     day_of_week = models.CharField(max_length=20, choices=DAY_CHOICES, default='Samstag', verbose_name="Wochentag")
     start_time = models.CharField(max_length=5, default='10:00', verbose_name="Startzeit")
     duration = models.IntegerField(default=120, verbose_name="Dauer (Minuten)")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="Breitengrad")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="Längengrad")
 
     class Meta:
         verbose_name_plural = "Hobbys"

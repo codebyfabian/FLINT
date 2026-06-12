@@ -9,6 +9,7 @@ urlpatterns = [
     path("praeferenzen/", views.preferences, name="preferences"),
     path("activities/", views.activities, name="activities"),
     path("activities/toggle/", views.toggle_activity, name="toggle_activity"),
+    path("karte/", views.hobby_map, name="hobby_map"),
     path("settings/", views.settings, name="settings"),
     
 

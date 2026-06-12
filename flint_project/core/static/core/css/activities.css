@@ -25,13 +25,22 @@
 
 .selection-counter {
   display: inline-flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
-  margin-top: 18px;
   padding: 14px 16px;
   border-radius: 10px;
   background: #ffffff;
   box-shadow: 0 6px 18px rgba(16,24,40,0.04);
+}
+
+.selection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100%;
+  margin-top: 18px;
 }
 
 .selection-counter strong {
@@ -101,6 +110,32 @@
 
 .is-hidden {
   display: none !important;
+}
+
+.map-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 180px;
+  height: 180px;
+
+  font-size: 100px;
+
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-decoration: none;
+
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 28px rgba(102, 126, 234, 0.35);
+
+  flex-shrink: 0;
+}
+
+.map-icon-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
 }
 
 @media (max-width: 800px) {

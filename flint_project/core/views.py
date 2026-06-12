@@ -425,3 +425,34 @@ def calendar_events_api(request):
 
     # ===== RETURN JETZT OUTSIDE ALLER SCHLEIFEN =====
     return JsonResponse(events, safe=False)
+
+@login_required
+def hobby_map(request):
+    """Zeige alle gespeicherten Hobbys des Benutzers auf einer Leaflet-Karte an"""
+    saved_hobbies = request.user.saved_activities.select_related('activity').all()
+    
+    hobby_data = []
+    for saved_activity in saved_hobbies:
+        hobby = saved_activity.activity
+        # Nur Hobbys mit Koordinaten anzeigen
+        if hobby.latitude and hobby.longitude:
+            hobby_data.append({
+                'id': hobby.id,
+                'name': hobby.name,
+                'location': hobby.location,
+                'latitude': float(hobby.latitude),
+                'longitude': float(hobby.longitude),
+                'category': hobby.category,
+                'icon': CATEGORY_ICONS.get(hobby.category, '✨'),
+                'day_of_week': hobby.day_of_week,
+                'start_time': hobby.start_time,
+                'budget': hobby.get_budget_display(),
+                'time_per_week': hobby.get_time_per_week_display(),
+            })
+    
+    context = {
+        'app_name': 'FLINT',
+        'hobby_data': json.dumps(hobby_data),
+        'has_hobbies': len(hobby_data) > 0,
+    }
+    return render(request, 'core/hobby_map.html', context)
