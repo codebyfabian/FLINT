@@ -1,23 +1,15 @@
-import json
-from pathlib import Path
-
-from django.conf import settings as django_settings
-from django.contrib.auth.decorators import login_required
 # Imports
-import calendar
+from pathlib import Path
+from django.conf import settings as django_settings
 import json
-from collections import defaultdict
 from django.shortcuts import render, redirect
 from django.shortcuts import get_object_or_404
-from .forms import CustomUserCreationForm
 from django.contrib.auth.decorators import login_required
 from .matching import get_hobby_recommendations
 from django.http import JsonResponse
-from django.db.models import Q
-from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .forms import CustomUserCreationForm
-from .models import UserPreference, Event, Hobby, Activity, SavedActivity
+from .models import UserPreference, Hobby, SavedActivity
 
 
 CATEGORY_ICONS = {
@@ -112,7 +104,6 @@ def home(request):
                 'start_time': hobby.start_time,
             })
 
-    import json
     context = {
         "title": "Entdecke, wer du wirklich bist.",
         "app_name": "FLINT",
@@ -127,114 +118,8 @@ def home(request):
 
 @login_required
 def calender(request):
-    today = timezone.localdate()
-
-    try:
-        year = int(request.GET.get("year", today.year))
-    except (TypeError, ValueError):
-        year = today.year
-
-    try:
-        month = int(request.GET.get("month", today.month))
-    except (TypeError, ValueError):
-        month = today.month
-
-    if month < 1 or month > 12:
-        month = today.month
-
-    # Keep year in a sane range to avoid invalid date creation.
-    year = min(max(year, 1900), 2100)
-
-    if month == 1:
-        prev_year, prev_month = year - 1, 12
-    else:
-        prev_year, prev_month = year, month - 1
-
-    if month == 12:
-        next_year, next_month = year + 1, 1
-    else:
-        next_year, next_month = year, month + 1
-
-    weekday_map = {
-        "Montag": 0,
-        "Dienstag": 1,
-        "Mittwoch": 2,
-        "Donnerstag": 3,
-        "Freitag": 4,
-        "Samstag": 5,
-        "Sonntag": 6,
-    }
-
-    hobbies_by_weekday = defaultdict(list)
-    recurring_hobbies = Hobby.objects.all().values("name", "day_of_week")
-    for hobby in recurring_hobbies:
-        weekday_index = weekday_map.get(hobby["day_of_week"])
-        if weekday_index is not None:
-            hobbies_by_weekday[weekday_index].append(hobby["name"])
-
-    day_items = defaultdict(list)
-
-    month_events = (
-        Event.objects.filter(
-            Q(creator=request.user) | Q(participants=request.user),
-            date_time__year=year,
-            date_time__month=month,
-        )
-        .select_related("activity")
-        .distinct()
-    )
-
-    for event in month_events:
-        event_date = timezone.localtime(event.date_time).date()
-        if event.activity_id:
-            day_items[event_date].append(event.activity.title)
-        else:
-            day_items[event_date].append(event.title)
-
-    month_calendar = calendar.Calendar(firstweekday=0)
-    weeks = []
-    for week in month_calendar.monthdatescalendar(year, month):
-        week_cells = []
-        for day_date in week:
-            items_for_day = list(day_items[day_date])
-            items_for_day.extend(hobbies_by_weekday.get(day_date.weekday(), []))
-
-            # Preserve insertion order while removing duplicates.
-            unique_items = list(dict.fromkeys(items_for_day))
-
-            week_cells.append(
-                {
-                    "day": day_date.day,
-                    "in_month": day_date.month == month,
-                    "is_today": day_date == today,
-                    "items": unique_items,
-                }
-            )
-        weeks.append(week_cells)
-
-    german_month_names = [
-        "Januar",
-        "Februar",
-        "März",
-        "April",
-        "Mai",
-        "Juni",
-        "Juli",
-        "August",
-        "September",
-        "Oktober",
-        "November",
-        "Dezember",
-    ]
-
     context = {
         "app_name": "FLINT",
-        "month_title": f"{german_month_names[month - 1]} {year}",
-        "weeks": weeks,
-        "prev_month": prev_month,
-        "prev_year": prev_year,
-        "next_month": next_month,
-        "next_year": next_year,
     }
     return render(request, "core/calender.html", context)
 
@@ -367,29 +252,7 @@ def calendar_events_api(request):
     """API-Endpoint für FullCalendar - gibt alle Events als JSON zurück"""
     events = []
 
-    # # ===== EVENTS AUS DATENBANK =====
-    # month_events = Event.objects.filter(
-    #     Q(creator=request.user) | Q(participants=request.user)
-    # ).select_related("activity")
-
-    # for event in month_events:
-    #     event_title = event.activity.title if event.activity else event.title
-    #     events.append({
-    #         'id': f'event-{event.id}',
-    #         'title': event_title,
-    #         'start': event.date_time.isoformat(),
-    #         'location': event.location,
-    #         'backgroundColor': '#ffe4d6',  # Pastell Lachsrosa
-    #         'borderColor': '#ffd6cf',
-    #         'textColor': '#8b5a2b',
-    #         'extendedProps': {
-    #             'location': event.location,
-    #             'description': event.description,
-    #         }
-    #     })
-
     # ===== RECURRING HOBBIES (JEDEN WOCHENTAG) =====
-    # Diese Schleife ist JETZT OUTSIDE der Event-Schleife!
     german_to_iso_weekday = {
         'Montag': 1,
         'Dienstag': 2,
