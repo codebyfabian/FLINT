@@ -36,7 +36,7 @@
           {% if user.profile_picture %}
             <img class="profile-pic" src="{{ user.profile_picture.url }}" alt="Profil" />
           {% else %}
-            <img class="profile-pic" src="{% static 'core/images/hero.png' %}" alt="Profil" />
+            <img class="profile-pic" src="{% static 'core/images/Profilbild.png' %}" alt="Profil" />
           {% endif %}
           <span class="user-name">{{ user.username|default:'Gast' }}</span>
             <form method="POST" action="{% url 'logout' %}">
@@ -44,7 +44,6 @@
                 <button type="submit">Abmelden</button>
             </form>
         </div>
-        <!-- Hauptbereich reduziert: Hero / Einleitungs-Text und Großbild entfernt auf Wunsch -->
 
         <main class="container">
           <section class="cards">

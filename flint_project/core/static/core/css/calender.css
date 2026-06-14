@@ -117,115 +117,6 @@ body {
   color: #475569;
 }
 
-.calendar-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.month-nav {
-  text-decoration: none;
-  color: #0b2540;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 0.92rem;
-}
-
-.month-nav:hover {
-  background: #f8fafc;
-}
-
-.month-title {
-  font-size: 1.1rem;
-  color: #0f172a;
-}
-
-.calendar-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.calendar-weekdays span {
-  text-align: right;
-  color: #475569;
-  font-weight: 600;
-  padding-right: 4px;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.calendar-day {
-  border-radius: 14px;
-  min-height: 160px;
-  padding: 10px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
-}
-
-.calendar-day.is-outside {
-  opacity: 0.45;
-  background: #f8fafc;
-}
-
-.calendar-day.is-today {
-  border-color: #f97316;
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.16);
-}
-
-.day-top {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 8px;
-}
-
-.day-number {
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.day-items {
-  margin: 0;
-  padding-left: 16px;
-  color: #1e293b;
-  font-size: 0.88rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.day-items li {
-  line-height: 1.25;
-}
-
-.empty-item {
-  list-style: none;
-  margin-left: -16px;
-  color: #94a3b8;
-  font-style: italic;
-}
-
-@media (max-width: 1080px) {
-  .calendar-day {
-    min-height: 130px;
-  }
-
-  .month-nav {
-    font-size: 0.86rem;
-  }
-}
-
 @media (max-width: 900px) {
   .app-layout {
     flex-direction: column;
@@ -234,16 +125,6 @@ body {
   .sidebar {
     width: 100%;
     border-radius: 0;
-  }
-
-  .calendar-controls {
-    flex-wrap: wrap;
-  }
-
-  .month-title {
-    width: 100%;
-    text-align: center;
-    order: -1;
   }
 }
 
@@ -254,26 +135,6 @@ body {
 
   .calendar-shell {
     padding: 14px;
-  }
-
-  .calendar-weekdays,
-  .calendar-grid {
-    gap: 6px;
-  }
-
-  .calendar-day {
-    min-height: 96px;
-    padding: 8px;
-  }
-
-  .day-items {
-    font-size: 0.76rem;
-    gap: 2px;
-    padding-left: 12px;
-  }
-
-  .empty-item {
-    margin-left: -12px;
   }
 }
 
@@ -359,32 +220,4 @@ body {
 .fc .fc-daygrid-day-frame {
 	position: relative;
 }
-
-/* Event-Farben für verschiedene Typen */
-.fc-event[data-eventid^="event-"] {
-	background-color: #ffe4d6 !important;
-	border-color: #ffd6cf !important;
-}
-
-.fc-event[data-eventid^="event-"] .fc-event-title {
-	color: #8b5a2b;
-}
-
-.fc-event[data-eventid^="hobby-"] {
-	background-color: #e7f3ff !important;
-	border-color: #d4e8ff !important;
-}
-
-.fc-event[data-eventid^="hobby-"] .fc-event-title {
-	color: #2c5aa0;
-}
-
-/* Heute markieren */
-.today-cell {
-	border-color: #ffe4d6 !important;
-}
-
-
-
-
 
